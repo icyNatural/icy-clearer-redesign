@@ -10,9 +10,6 @@ const data = loadField();
 const { entries, places, author: authorMode } = data;
 const word = (e: any) => (e.live && e.live.form !== 'writing' ? formWord[e.live.form] : kindWord[e.kind]) ?? e.kind;
 const living = (e: any) => e.live && e.live.form !== 'writing';
-// archived posts keep their own date (the post's clock), named in words
-const postDate = (e: any) => e.captured ? new Date(e.captured.length === 7 ? e.captured + '-15T12:00:00' : e.captured).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '';
-const postLink = (e: any) => e.live?.url ?? e.elsewhere?.find((x: any) => x.platform === 'x')?.url;
 ---
 <!doctype html>
 <html lang="en">
@@ -34,7 +31,7 @@ const postLink = (e: any) => e.live?.url ?? e.elsewhere?.find((x: any) => x.plat
   </script>
   <a class="hz-skip" href="#hz-items">Skip to the shore</a>
   <a class="hz-skip" href="/field-index.html">Skip to a plain list of everything</a>
-  <div class="hz-sky" aria-hidden="true"><div class="hz-stars"><canvas class="hz-starfield"></canvas><canvas class="hz-twinkle"></canvas></div><div class="hz-moon"></div><div class="hz-sun"></div><div class="hz-water"><canvas class="hz-starwater"></canvas><div class="hz-glade"></div><div class="hz-swell"></div></div><div class="hz-glow"></div></div>
+  <div class="hz-sky" aria-hidden="true"><div class="hz-stars"></div><div class="hz-sun"></div><div class="hz-water"></div></div>
 
   <div class="hz-chrome">
     <header class="hz-mark">
@@ -83,7 +80,7 @@ const postLink = (e: any) => e.live?.url ?? e.elsewhere?.find((x: any) => x.plat
       <ol class="hz-items" id="hz-items" aria-label="Things on the shore">
         {entries.map((e: any) => (
           <li class={`hz-item kind-${e.kind}${e.media ? ' has-frame' : ''}${e.shoreHour == null ? ' is-afloat' : ''}${living(e) ? ` is-living access-${e.live.access}` : ''}${e.featured ? ' is-featured' : ''}${e.visibility !== 'public' ? ' is-draft' : ''}${e.status === 'forming' ? ' is-forming' : ''}`} data-id={e.id}>
-            <a href={`#/at/${e.id}`} class="hz-hit" aria-label={e.kind === 'note' ? `Post by Chad on X, ${postDate(e)}: ${e.words}` : `${e.title} — ${word(e)}${living(e) ? `, ${accessWord[e.live.access]}` : ''}${e.anchor === 'recorded' ? `, ${hourWord(e.hourSource)} at ${fmt(e.hour)}` : e.shoreHour == null ? ', untimed' : `, ${hourWord(e.hourSource)}`}`}>
+            <a href={`#/at/${e.id}`} class="hz-hit" aria-label={`${e.title} — ${word(e)}${living(e) ? `, ${accessWord[e.live.access]}` : ''}${e.anchor === 'recorded' ? `, ${hourWord(e.hourSource)} at ${fmt(e.hour)}` : e.shoreHour == null ? ', untimed' : `, ${hourWord(e.hourSource)}`}`}>
               {e.media ? (
                 <span class="hz-frame" style={`view-transition-name: item-${e.id}`}>
                   <canvas class="hz-contact" width={e.media.cols} height={e.media.rows} aria-hidden="true"></canvas>
@@ -94,22 +91,13 @@ const postLink = (e: any) => e.live?.url ?? e.elsewhere?.find((x: any) => x.plat
               ) : (
                 <span class="hz-marker"><span class="hz-glyph">{e.glyph ?? (e.kind === 'note' ? '❝' : '·')}</span><span class="hz-stem"></span></span>
               )}
-              {e.kind === 'note' ? (
-              <span class="hz-label hz-quote-label">
-                <span class="hz-meta">from the archive · {postDate(e)}{e.anchor === 'recorded' && <span class="hz-when"> · {fmt(e.hour)}</span>}</span>
-                <span class="hz-quote">{e.words}</span>
-                <span class="hz-cite">— Chad, on X</span>
-              </span>
-              ) : (
               <span class="hz-label">
                 {e.kind === 'room' && <span class="hz-room-tag"><span aria-hidden="true">↳</span> Room</span>}
                 <span class="hz-meta">{e.kind !== 'room' && word(e)}{living(e) ? `${e.kind === 'room' ? '' : ' · '}${accessWord[e.live.access]}` : ''}{e.shoreHour == null ? ' · untimed' : e.anchor !== 'recorded' ? ` · ${hourWord(e.hourSource)}` : ''}{e.visibility !== 'public' ? ` · ${e.visibility}` : ''}{e.anchor === 'recorded' && <span class="hz-when"> · {fmt(e.hour)}</span>}</span>
                 <span class="hz-title">{e.title}</span>
                 {e.words && <span class="hz-words">{e.words}</span>}
               </span>
-              )}
             </a>
-            {e.kind === 'note' && postLink(e) && <a class="hz-source" href={postLink(e)} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">on X ↗</a>}
             {e.media && e.shoreHour != null && <img class="hz-refl" src={e.media.thumb} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
             {e.media && e.shoreHour == null && <span class="hz-ripple" aria-hidden="true"></span>}
           </li>

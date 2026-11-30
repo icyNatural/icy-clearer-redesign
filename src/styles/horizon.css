@@ -30,9 +30,11 @@ body[data-focus='label'] { --casl: 0; --mono: .35; }
 /* ── sky ─────────────────────────────────────────── */
 .hz-sky { position: fixed; inset: 0; background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) var(--horizon)); transition: background 1.2s linear; }
 .hz-water { position: absolute; left: 0; right: 0; top: var(--horizon); bottom: 0; background: linear-gradient(180deg, var(--water-top), var(--water-low)); }
+.hz-water::after { content: ''; position: absolute; inset: 0; opacity: .35; background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255,255,255,.07) 7px 8px); mask: linear-gradient(180deg, #000, transparent 70%); }
 .hz-sun { position: absolute; width: 9vmin; height: 9vmin; left: var(--sun-x); top: var(--sun-y); translate: -50% -50%; border-radius: 50%; opacity: var(--sun-a);
   background: radial-gradient(circle, rgba(255,246,226,.95) 0 38%, rgba(255,214,160,.35) 52%, transparent 70%); filter: blur(.5px); clip-path: inset(0 0 calc(100% - (var(--horizon) - var(--sun-y) + 4.5vmin)) 0); }
-.hz-stars { position: absolute; inset: 0 0 calc(100% - var(--horizon)) 0; opacity: var(--stars); transition: opacity 1.5s linear; overflow: hidden; }
+.hz-stars { position: absolute; inset: 0 0 calc(100% - var(--horizon)) 0; opacity: var(--stars); transition: opacity 1.5s linear;
+  background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 33% 9%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 58% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 35%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 21% 41%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 93% 6%, #fff 50%, transparent 51%); }
 
 /* ── mark + top ───────────────────────────────────── */
 .hz-chrome {
@@ -396,53 +398,3 @@ astro-dev-toolbar { display: none !important; }
   .hz-edge { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
   body:not(.hz-has-moved) .hz-edge-next::after { display: none; }
 }
-
-/* ── the sky's own life (2026-11-30, merged from the earlier Horizon): stars that turn, a moon, the light laid on the water ── */
-:root { --glow: 0; --glade: 0; --glade-x: 74vw; --glade-c: 255, 226, 180; --moon-x: 30vw; --moon-y: 30vh; --moon-a: 0; --star-turn: 0deg; --tint: transparent; }
-.hz-starfield, .hz-twinkle { position: absolute; left: -10%; top: -20%; width: 120%; height: 140%; transform: rotate(var(--star-turn)); transform-origin: 62% 115%; }
-.hz-twinkle { animation: hz-twinkle 5.5s ease-in-out infinite alternate; }
-@keyframes hz-twinkle { from { opacity: .35; } to { opacity: 1; } }
-.hz-moon { position: absolute; left: var(--moon-x); top: var(--moon-y); width: clamp(24px, 4.4vmin, 48px); height: clamp(24px, 4.4vmin, 48px); translate: -50% -50%; border-radius: 50%; opacity: var(--moon-a);
-  background: radial-gradient(circle at 38% 36%, #fbf6e8, #d9d3c4 62%, #b9b3a6); box-shadow: 0 0 2.4vmin rgba(235,232,220,.35), 0 0 9vmin rgba(190,205,255,.14);
-  -webkit-mask: radial-gradient(circle at 74% 40%, transparent 46%, #000 48%); mask: radial-gradient(circle at 74% 40%, transparent 46%, #000 48%); }
-.hz-water { overflow: hidden; }
-.hz-starwater { position: absolute; left: -10%; top: 0; width: 120%; height: 100%; opacity: calc(var(--stars) * .32); filter: blur(.6px);
-  -webkit-mask: linear-gradient(180deg, #000, transparent 55%); mask: linear-gradient(180deg, #000, transparent 55%); }
-/* the glade: a path of light from the sun (or moon) across the water toward you */
-.hz-glade { position: absolute; top: 0; bottom: 0; left: var(--glade-x); width: clamp(60px, 16vmin, 220px); translate: -50% 0; opacity: var(--glade);
-  background: repeating-linear-gradient(180deg, rgba(var(--glade-c), .0) 0 3px, rgba(var(--glade-c), .55) 3px 4px, rgba(var(--glade-c), .0) 4px 9px),
-              radial-gradient(50% 100% at 50% 0, rgba(var(--glade-c), .45), transparent 80%);
-  -webkit-mask: radial-gradient(60% 100% at 50% 0, #000 20%, transparent 100%); mask: radial-gradient(60% 100% at 50% 0, #000 20%, transparent 100%); }
-/* the swell: fine lines of moving water, compositor-only */
-.hz-swell { position: absolute; left: 0; right: 0; top: 0; height: 200%; opacity: .32;
-  background: repeating-linear-gradient(180deg, transparent 0 9px, rgba(255,255,255,.075) 9px 10px, transparent 10px 23px, rgba(0,0,0,.05) 23px 24px);
-  -webkit-mask: linear-gradient(180deg, #000, transparent 45%); mask: linear-gradient(180deg, #000, transparent 45%); animation: hz-swell 26s linear infinite; }
-@keyframes hz-swell { to { transform: translateY(-24px); } }
-/* where the light is low, the horizon itself glows */
-.hz-glow { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 38vh); height: 56vh; opacity: var(--glow); pointer-events: none;
-  background: radial-gradient(42% 46% at var(--glade-x) 70%, rgba(var(--glade-c), .55), rgba(var(--glade-c), .12) 55%, transparent 75%); }
-/* the light makes the shore: warmth at the low sun, blue at night — laid on pictures only, never on words */
-.hz-frame::after { content: ''; position: absolute; inset: 0; background: var(--tint); pointer-events: none; transition: background 1.2s linear; }
-[data-focus='label'] .hz-frame::after, .hz-off .hz-frame::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .hz-twinkle, .hz-swell { animation: none; } .hz-starfield, .hz-twinkle { transform: none; } }
-
-/* ── the archive's own words: original posts stand on the shore as quotes ── */
-.kind-note .hz-glyph { font-family: var(--serif); font-size: 1.35rem; line-height: 1; padding-top: .35rem; }
-.hz-quote-label { width: var(--label-w); }
-.hz-quote { display: block; margin-top: .3rem; font-family: var(--serif); font-style: italic; font-size: 1.06rem; line-height: 1.32; white-space: pre-line; text-wrap: pretty;
-  padding-left: .7rem; border-left: 1px solid var(--line); }
-.hz-cite { display: block; margin-top: .35rem; padding-left: .7rem; font-size: .62rem; letter-spacing: .08em; color: var(--ink-soft); }
-.hz-source { position: absolute; left: calc(2.6rem + .7rem); top: calc(var(--h) + .5rem); font-size: .6rem; letter-spacing: .08em; color: var(--ink-soft); text-decoration: none; opacity: 0; transition: opacity var(--t); }
-.kind-note:hover .hz-source { opacity: 1; }
-[data-focus='contact'] .hz-quote-label { opacity: 0; }
-[data-focus='detail'] .kind-note .hz-label, [data-focus='structure'] .kind-note .hz-label { opacity: 1; }
-[data-focus='label'] .hz-quote { font-size: 1.18rem; }
-[data-focus='structure'] .hz-quote { font-size: .96rem; }
-.hz-title, .hz-quote, .hz-cite { text-shadow: var(--shore-shadow, 0 0 .28rem #fff9eb); }
-.hz-quotestage { margin: 0; max-width: 38rem; padding: 2rem 1.5rem; font-family: var(--serif); color: #efeae0; }
-.hz-quotestage .g { font-size: 3.2rem; line-height: .6; display: block; opacity: .6; }
-.hz-quotestage blockquote { margin: .6rem 0 0; font-style: italic; font-size: clamp(1.45rem, 3.6vw, 2.2rem); line-height: 1.28; white-space: pre-line; text-wrap: pretty; }
-.hz-quotestage figcaption { margin-top: 1.2rem; font-family: var(--rec); font-size: .78rem; letter-spacing: .08em; color: #cfc8bb; }
-.hz-quotestage a.go { display: inline-block; margin-top: 1.2rem; font-family: var(--rec); font-size: .8rem; letter-spacing: .1em; color: inherit; border: 1px solid rgba(239,234,224,.4); border-radius: 99px; padding: .6rem 1rem; text-decoration: none; }
-/* clock numbers belong to Structure only: no shadow may carry them into the other resolutions */
-body:not([data-focus='structure']) .hz-tick:not(.now) { text-shadow: none; }
