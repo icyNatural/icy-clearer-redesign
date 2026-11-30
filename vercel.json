@@ -5,5 +5,13 @@
       "review/horizon-hardening": true
     }
   },
-  "rewrites": [{ "source": "/", "destination": "/horizon.html" }]
+  "routes": [
+    {
+      "src": "^/$",
+      "dest": "/horizon.html"
+    },
+    {
+      "handle": "filesystem"
+    }
+  ]
 }
