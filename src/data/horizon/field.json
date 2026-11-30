@@ -1,0 +1,885 @@
+{
+  "ideas": [
+    {
+      "id": "see-clearly",
+      "words": "See clearly before you explain.",
+      "status": "live"
+    },
+    {
+      "id": "seeing-before-naming",
+      "words": "Contact → Detail → Structure → Label.",
+      "status": "live",
+      "href": "/models/seeing-before-naming.html"
+    },
+    {
+      "id": "map-territory",
+      "words": "The map replaces the territory.",
+      "status": "live"
+    },
+    {
+      "id": "become-slowly",
+      "words": "Become, slowly.",
+      "status": "live"
+    },
+    {
+      "id": "development",
+      "words": "Development is not preparation for my life. Development is part of my life.",
+      "status": "live",
+      "href": "/clear.html"
+    },
+    {
+      "id": "pressure",
+      "words": "Clarity returns when pressure drops.",
+      "status": "live"
+    },
+    {
+      "id": "resolution",
+      "words": "Zero stone moved — only resolution and angle shifted.",
+      "status": "live",
+      "href": "/generative-reality.html"
+    },
+    {
+      "id": "learn-to-see",
+      "words": "Learn to see.",
+      "status": "live"
+    },
+    {
+      "id": "becoming-something",
+      "words": "Everything is becoming something.",
+      "status": "live",
+      "href": "/becoming.html"
+    },
+    {
+      "id": "movement",
+      "words": "Movement explains the world.",
+      "status": "live"
+    },
+    {
+      "id": "nature-never",
+      "words": "Nature never stands still.",
+      "status": "live"
+    },
+    {
+      "id": "words-environments",
+      "words": "Words become environments.",
+      "status": "forming"
+    },
+    {
+      "id": "seeking-devices",
+      "words": "Questions are seeking devices.",
+      "status": "forming"
+    },
+    {
+      "id": "invisible-pattern",
+      "words": "Make the invisible pattern visible.",
+      "status": "forming"
+    },
+    {
+      "id": "not-viral",
+      "words": "Not viral. Valuable.",
+      "status": "forming"
+    },
+    {
+      "id": "real-inclination",
+      "words": "Curate from real inclination.",
+      "status": "forming"
+    },
+    {
+      "id": "not-a-statistic",
+      "words": "You are not a statistic.",
+      "status": "forming"
+    }
+  ],
+  "entries": [
+    {
+      "id": "dawn-clouds",
+      "kind": "photo",
+      "title": "Before the sun clears the clouds",
+      "titleSource": "placeholder",
+      "ideas": [
+        "see-clearly",
+        "become-slowly"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 6.18,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/dawn-clouds.webp",
+        "thumb": "/horizon/m/dawn-clouds-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "a9afbbb3b7c1c1c4c8bec1c6a5abb5787e85879099a3a7a9babab7aab0b785888c4d4e49c9a787d2b292d9b791c4a585d2a8867d6a5cb39172bc9c7ed0aa82b99573bf9777917e745558576c6c67827e776f717161616159595a343b403e4448484d4f484c4f3c4146383d441e2428191e23171d211f242821252a1e2226060c0c0e13130f13130e11110e0f11101112"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "egret-branches",
+      "kind": "photo",
+      "title": "Egret behind the branches",
+      "titleSource": "placeholder",
+      "ideas": [
+        "seeing-before-naming",
+        "map-territory"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 6.3,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/egret-branches.webp",
+        "thumb": "/horizon/m/egret-branches-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "7574776b6b7050544e484b444242434b4c4b53555b676a6d6266624445444a4b4b4d4d4c5754565653527f777265625f55544d5a58536f66649789838a7d76696c6a5f5e5859544f958883d0b9ae968880807a77827e7b6660588f837fc2aca19f8e85837a745e59564e4e4591847eac988e877c724442413c3d3e5758587f746e8a7e76656462515254535454555656"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "red-sun",
+      "kind": "photo",
+      "title": "Red sun on the waterline",
+      "titleSource": "placeholder",
+      "ideas": [
+        "become-slowly",
+        "nature-never"
+      ],
+      "signals": [
+        "OBSERVE",
+        "NOW"
+      ],
+      "visibility": "public",
+      "hour": 6.57,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/red-sun.webp",
+        "thumb": "/horizon/m/red-sun-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "9599a29398a19197a09399a19297a0888f9a808b977b86937a85927e8994808994717d8b7a737a89777c85777e73737e6b6f7c686d7a666567716d6f7572766c6d736569705f646c92918f94929191908e8d8c8b8787878082858785838987858a888685848479797c7a7b7f8c88858a87858281807b797b7c7b7d78797d85817f837f7d7f7b7b757576777779717276"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "feet-in-frame",
+      "kind": "photo",
+      "title": "Sunrise, feet in the frame",
+      "titleSource": "placeholder",
+      "ideas": [
+        "see-clearly",
+        "development"
+      ],
+      "signals": [
+        "OBSERVE",
+        "NOW"
+      ],
+      "visibility": "public",
+      "hour": 6.63,
+      "hourSource": "exif",
+      "domains": [
+        "observe",
+        "move"
+      ],
+      "featured": true,
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/feet-in-frame.webp",
+        "thumb": "/horizon/m/feet-in-frame-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "7383957c8c9e8a96a58e98a67c8b9e62768da3a49d9ea4a7a4a6aea5a8af8a97a47b8b99dcac68ecb86af4c464eec172dab986c0aa84af7f4cdf943dffb313f4a529c88f53aa8453967e5eb98c60f4a547d59859a486658a76594b403666584a86684c76644e5a4d415952452518152e241c3a2f294d352d261618181a1f1d12122818112e1a142a1714100c0e09090d"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "moonflower",
+      "kind": "photo",
+      "title": "A bee inside a white trumpet flower",
+      "titleSource": "placeholder",
+      "ideas": [
+        "seeing-before-naming",
+        "learn-to-see"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 6.7,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/moonflower.webp",
+        "thumb": "/horizon/m/moonflower-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "19211b2835242b3d2d2e3e323547383741384a575962727b4653502732222b37272d3428a1adc8bfc9e5adb5cd52675b2935212c372a8c92adadb3c7acaec19bacbc343d2b282b24858793a6aecab7c3dea4b0c83843322b3224384433747b89a5adca9aa4bb232521333c302e362a2e33274d52515156543a49363c4a43343d2e2f352826271d363a2648593a404c39"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "glitter",
+      "kind": "photo",
+      "title": "Light across the water, stones at the edge",
+      "titleSource": "placeholder",
+      "ideas": [
+        "pressure",
+        "resolution"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 7.18,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/glitter.webp",
+        "thumb": "/horizon/m/glitter-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "c8c6bdd4c7b2e2d3b3e1d2b3d2c6b3c5c4beaaa69bc4b69fddcaa7ddcaa7c9bba3b5b0a381898d9d9b95cdc7b6cbc5b59f9e977f878d5f6365737472a6a195a19d936e72715961663c38324f4d486d696267645e4b4f4c3a4040302921332d263c362f38352f34322b2d2e29352d24332c22322a2230292026211b201e18342b2130281f2d29243830243a2f222d241a"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "treeline-mirror",
+      "kind": "photo",
+      "title": "Treeline doubled in still water",
+      "titleSource": "placeholder",
+      "ideas": [
+        "resolution",
+        "map-territory"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 7.98,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/treeline-mirror.webp",
+        "thumb": "/horizon/m/treeline-mirror-s.webp",
+        "w": 4000,
+        "h": 3000,
+        "cols": 8,
+        "rows": 6,
+        "contact": "828d93818d94838f95859297869297838e9889949b89929d6e787f727c85707888737d8a767f8b767f8b77828b7a8389899882727e7b6e797e737e7f707b7f6c767e7a87828796848a9482939c87929e838b98839a9c8a9ba28a879685828f82969d858c90808d927f8f9783969685969985929c898d968690947c7f81747d7d7784867b82847b7f80798c9080979d83"
+      },
+      "year": 2026,
+      "aspect": 1.3333333333333333
+    },
+    {
+      "id": "squirrel-close",
+      "kind": "photo",
+      "title": "Squirrel, close",
+      "titleSource": "placeholder",
+      "ideas": [
+        "learn-to-see"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 8.58,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/squirrel-close.webp",
+        "thumb": "/horizon/m/squirrel-close-s.webp",
+        "w": 1440,
+        "h": 3120,
+        "cols": 5,
+        "rows": 10,
+        "contact": "0f0f0f100f10100f0f0f0e0f0e0e0f7374707873746c686b66636c6a6771847f787973726b666a6c686d615f6b70645771706f7c797b877b736663664b453e6e696a7a737296826f756b6461584e5e5b5cab917f9e897b6c686d665f5e665f5d9280727168636c66676362646d67646d615c5a55565652586866656761635c565b58535a59555e1010101110110e0d0f0f0f10100f10"
+      },
+      "year": 2026,
+      "aspect": 0.46153846153846156
+    },
+    {
+      "id": "lake-surface",
+      "kind": "video",
+      "title": "The lake surface, moving",
+      "titleSource": "placeholder",
+      "ideas": [
+        "nature-never",
+        "pressure"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "observe",
+        "listen"
+      ],
+      "video": "/media/home/life/19781-lake-background.mp4",
+      "media": {
+        "src": "/horizon/m/lake-surface.webp",
+        "thumb": "/horizon/m/lake-surface-s.webp",
+        "w": 1920,
+        "h": 1080,
+        "cols": 9,
+        "rows": 5,
+        "contact": "e1d7c3dbd0bfd6cbbfe3d3c3d3c5c3c7bec2bab4b583807e464942d7ccb9d4c7b2d0c3b2d9cabbc9bcbab7afb59b9798716f70424243cac3b7c2bcb4b5b1afc2b9b3bbb3b1a5a2a8919199525355353636a9a9aaacacad9ea0a49293989394998e92987a7f843637322a2b2c8d909484888d757b826f757b52565f3e4247383a383b3d3f292c31"
+      },
+      "year": null,
+      "aspect": 1.7777777777777777
+    },
+    {
+      "id": "photogression",
+      "kind": "instrument",
+      "title": "Photogression",
+      "ideas": [
+        "learn-to-see",
+        "seeing-before-naming"
+      ],
+      "visibility": "public",
+      "status": "live",
+      "hourSource": "unrecorded",
+      "domains": [
+        "build",
+        "observe"
+      ],
+      "words": "A lens that teaches how to capture: framing, light, distance, stillness, attention — so the photograph becomes a practice of looking rather than a reflex.",
+      "glyph": "◉",
+      "preview": "/horizon/v/photogression-live.mp4",
+      "href": "https://photogression.icynatural.now",
+      "media": {
+        "src": "/horizon/m/photogression.webp",
+        "thumb": "/horizon/m/photogression-s.webp",
+        "w": 1280,
+        "h": 800,
+        "cols": 9,
+        "rows": 5,
+        "contact": "454b5155595e64696d5f6365969a99aaacaaa8aba9a2a6a57980852325282f30333b3c3f4245456d71707377755b6161555b5d35393d252a24171c170f130f131714191e1a171c181318141115121014111a201b161b160e130f0e130f0d120e0e130f0e130f0e140f0f14101a1f1b171b170e130f0f15111015110f14100f14100e130f0f1410"
+      },
+      "live": {
+        "form": "instrument",
+        "access": "public",
+        "note": "Opens empty for every visitor: their observations are their own.",
+        "verbs": [
+          "choose a lens",
+          "begin an observation",
+          "keep a collection"
+        ],
+        "previewNote": "recorded from the running public app, 2026-11-30",
+        "checked": "2026-11-30",
+        "url": "https://photogression.icynatural.now/",
+        "embed": true
+      },
+      "year": null,
+      "aspect": 1.6
+    },
+    {
+      "id": "clear-room",
+      "kind": "room",
+      "title": "ICY CLEAR — life as continuous development",
+      "ideas": [
+        "development",
+        "becoming-something"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "think",
+        "write"
+      ],
+      "words": "A personal philosophy, a working framework. Resources, security, freedom, creation, living, renewal.",
+      "glyph": "❄",
+      "href": "/clear.html",
+      "live": {
+        "form": "room",
+        "access": "public",
+        "checked": "2026-11-30",
+        "url": "/clear.html",
+        "embed": true
+      },
+      "year": null,
+      "aspect": null
+    },
+    {
+      "id": "generative-reality",
+      "kind": "room",
+      "title": "Generative Reality",
+      "ideas": [
+        "resolution",
+        "see-clearly"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "think",
+        "make"
+      ],
+      "words": "Perception, recognition, simulation, orchestration, transformation, generativity — a cinematic essay on how seeing becomes making.",
+      "glyph": "◬",
+      "href": "/generative-reality.html",
+      "live": {
+        "form": "room",
+        "access": "public",
+        "checked": "2026-11-30",
+        "url": "/generative-reality.html",
+        "embed": true
+      },
+      "year": null,
+      "aspect": null
+    },
+    {
+      "id": "squirrel-trunk",
+      "kind": "photo",
+      "title": "Squirrel at the trunk",
+      "titleSource": "placeholder",
+      "ideas": [
+        "seeing-before-naming"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 16.28,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/squirrel-trunk.webp",
+        "thumb": "/horizon/m/squirrel-trunk-s.webp",
+        "w": 2252,
+        "h": 4000,
+        "cols": 5,
+        "rows": 10,
+        "contact": "e7e2d9e7e1d8f3ece1c3c1bb5f6665b2bbc3afb6bdb8bdc291989959605b9fa5a9a3a8aba0a3a36e7270565c557a7c7c82838182837e5b5e575a605583848284847e7d7d76575b575e635987868184837e696a67565a56575b5172706a6e6e68585b5950534f494c4674726e6766646061605e5d5953514c76747071706a6b6965807c74888378817d757572696f6b687d7972837f77"
+      },
+      "year": 2026,
+      "aspect": 0.563
+    },
+    {
+      "id": "hesi-pull",
+      "kind": "video",
+      "title": "“Hesi pull pretty asf”",
+      "titleSource": "own caption on the clip",
+      "ideas": [
+        "movement"
+      ],
+      "signals": [
+        "PLAY",
+        "NOW"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "move",
+        "play"
+      ],
+      "featured": true,
+      "video": "/media/home/life/64675-basketball.mp4",
+      "media": {
+        "src": "/horizon/m/hesi-pull.webp",
+        "thumb": "/horizon/m/hesi-pull-s.webp",
+        "w": 720,
+        "h": 1280,
+        "cols": 5,
+        "rows": 10,
+        "contact": "93908c928f8c928f8b928f8b93908c9f998fa19b91a09b91a09a909c978d9a92888d867d8c857c8b847ca69d917067626d67636e6761635e586c686294939e979aa58a919c58535e40414a92807997857b9e91859875688e6e66e1c7a3dabf9bddc29be2c79edec39ed0bb9cd1bc9dd1bc9dcfba9cd0bb9cdcc49fdcc49fdcc49edcc49fdcc49fe4caa2e4caa2e4caa2e4caa2e4caa2"
+      },
+      "year": null,
+      "aspect": 0.5625
+    },
+    {
+      "id": "hoop-focus",
+      "kind": "instrument",
+      "title": "Hoop Focus",
+      "ideas": [
+        "movement"
+      ],
+      "visibility": "public",
+      "status": "forming",
+      "hourSource": "unrecorded",
+      "domains": [
+        "build",
+        "move"
+      ],
+      "words": "A basketball video and organization application centred on games, clips, mixtapes and moments from play.",
+      "glyph": "◯",
+      "href": "https://hoop.icynatural.now",
+      "live": {
+        "form": "application",
+        "access": "not-online",
+        "note": "Not online: hoop.icynatural.now did not respond on 2026-11-30. Hoop Focus runs on Chad’s computer and holds personal game film, so it stays there.",
+        "checked": "2026-11-30"
+      },
+      "year": null,
+      "aspect": null
+    },
+    {
+      "id": "far-clouds",
+      "kind": "video",
+      "title": "Sun behind the far clouds",
+      "titleSource": "placeholder",
+      "ideas": [
+        "become-slowly"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 20.3,
+      "hourSource": "light",
+      "domains": [
+        "observe"
+      ],
+      "light": "sunset",
+      "video": "/media/home/life/19797-sunset.mp4",
+      "media": {
+        "src": "/horizon/m/far-clouds.webp",
+        "thumb": "/horizon/m/far-clouds-s.webp",
+        "w": 1080,
+        "h": 1920,
+        "cols": 5,
+        "rows": 10,
+        "contact": "9d8b6e8f7c636a594c54443f51433e826d56846d5489725898805e907758b1996ebba171bfa673bea572b39666bca26ec0a56ec1a56dbfa269b59661ba9a62c0a065c5a466bd9b5eb08e55b38a55b88d56bc9056be8f54b6844e815d41845f427b5b4177563e684635362c263b2f274435284d3b2a53402b8e6d42987444a67d47b2864ba479449570439871419f7541a57c4699713f"
+      },
+      "year": null,
+      "aspect": 0.5625
+    },
+    {
+      "id": "portrait",
+      "kind": "photo",
+      "title": "Portrait with the snowflake eye",
+      "titleSource": "placeholder",
+      "ideas": [
+        "see-clearly",
+        "not-a-statistic"
+      ],
+      "signals": [
+        "VOICE",
+        "NOW"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "make"
+      ],
+      "media": {
+        "src": "/horizon/m/portrait.webp",
+        "thumb": "/horizon/m/portrait-s.webp",
+        "w": 1536,
+        "h": 1527,
+        "cols": 7,
+        "rows": 7,
+        "contact": "c2cacdb3a496977c689d8b7d5657557a7978cdd5dbe1e3e5a4958e765a4961442f2112084c3c33c2ccd2d2e1f2ccb8c6492e2a3a373139312c66686aced8deb7c3d3aba9b8512c205448445b6368a9b5c1cbd6df514d497e6e6c7d715f4530236c7e9198b5cfadc0cf22211f3737365242333b312a6f869d7ca0bd95abbc513929302015341a0c4b41386c7b888d9ba897a0a7"
+      },
+      "year": null,
+      "aspect": 1.005893909626719
+    },
+    {
+      "id": "naraka-duel",
+      "kind": "clip",
+      "title": "30 Seconds of Naraka Bladepoint Domination 1v1",
+      "titleSource": "YouTube title",
+      "ideas": [
+        "movement"
+      ],
+      "signals": [
+        "PLAY"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "play",
+        "move"
+      ],
+      "youtube": "J4Po1W2ROBE",
+      "aspect": 0.563,
+      "media": {
+        "src": "/horizon/m/naraka-duel.webp",
+        "thumb": "/horizon/m/naraka-duel-s.webp",
+        "w": 480,
+        "h": 360,
+        "cols": 8,
+        "rows": 6,
+        "contact": "070505070505080b0d171b1e171c1f080a0c0907060806061c16131e1513121112171d201a1f22101010130d0b1b15131e18151813113d302b593d3a4830302b21200b07090e0a0b1e1814130d0d392e2a65413d5b3c3b2d23241b1411120d0c1a13121c151311101113171a1115180c0d0e1a14120e0b0e09070709080707090c10151811151806080a050404050405"
+      },
+      "elsewhere": [
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=J4Po1W2ROBE"
+        }
+      ],
+      "year": null
+    },
+    {
+      "id": "venom",
+      "kind": "clip",
+      "title": "venom 1v6 survivability",
+      "titleSource": "YouTube title",
+      "ideas": [
+        "movement"
+      ],
+      "signals": [
+        "PLAY"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "play"
+      ],
+      "youtube": "6JL4DZIalNg",
+      "aspect": 1.77,
+      "media": {
+        "src": "/horizon/m/venom.webp",
+        "thumb": "/horizon/m/venom-s.webp",
+        "w": 480,
+        "h": 360,
+        "cols": 8,
+        "rows": 6,
+        "contact": "1210131011131113131a1c1e16191d0e0e0f04070909050b2d2c3a29343f303a445e5963585d624259552a3540322135212631252f343137415d4e5e59505c4e4c5347425344354316141f2835422d2a31483d424b474a441f32422e3f35262f2723322e2f41292b3e383d4d41455e2d35502a2534301e2b0e0c0e09080b09090e0e0e110a0b0e0606090e0e130b0b0f"
+      },
+      "elsewhere": [
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=6JL4DZIalNg"
+        }
+      ],
+      "year": null
+    },
+    {
+      "id": "halo-pistol",
+      "kind": "clip",
+      "title": "If the game has a pistol, I'm using it",
+      "titleSource": "YouTube title",
+      "ideas": [
+        "real-inclination"
+      ],
+      "signals": [
+        "PLAY"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "play"
+      ],
+      "youtube": "ijLxbhyn7hI",
+      "aspect": 0.563,
+      "media": {
+        "src": "/horizon/m/halo-pistol.webp",
+        "thumb": "/horizon/m/halo-pistol-s.webp",
+        "w": 480,
+        "h": 360,
+        "cols": 8,
+        "rows": 6,
+        "contact": "09090803030208080819191918181806060602020203040411120e0808070e0d0d1918181616180f100f0f100f0808081a1c1a0d100f272d293848483a40391f1f1910100e0908062729281317183c45437b9fa754717619201d0604030a0a081d1e1d1d21220d0f0f080b0c070c0e060e101722230c0d0d050505050606040505050505070504010203060b0c030303"
+      },
+      "elsewhere": [
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/watch?v=ijLxbhyn7hI"
+        }
+      ],
+      "year": null
+    },
+    {
+      "id": "gears-arsenal",
+      "kind": "clip",
+      "title": "Whole arsenal for the whole team — Gears E-Day",
+      "titleSource": "YouTube title",
+      "ideas": [
+        "real-inclination"
+      ],
+      "signals": [
+        "PLAY"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "play"
+      ],
+      "youtube": "mdhgL77UL7Y",
+      "aspect": 0.5625,
+      "media": {
+        "src": "/horizon/m/gears-arsenal.webp",
+        "thumb": "/horizon/m/gears-arsenal-s.webp",
+        "w": 480,
+        "h": 360,
+        "cols": 8,
+        "rows": 6,
+        "contact": "0808080808070f121421252923282b0e11140908070b0b091717181b1b1710121423272a1e22261314132d2d232e2f241616141215143a3d3a6f6f607f7f63666a542a2d252a2b232828201b1d193c3f3a464643545247353832121210191915191918110f1006080c04070c03070c070a0c0c0b0c10101005050505050506090b070b0e070b0e060a0b080808080808"
+      },
+      "elsewhere": [
+        {
+          "platform": "youtube",
+          "url": "https://www.youtube.com/shorts/mdhgL77UL7Y"
+        }
+      ],
+      "year": null
+    },
+    {
+      "id": "night-clouds",
+      "kind": "photo",
+      "title": "Clouds lit at night",
+      "titleSource": "placeholder",
+      "ideas": [
+        "invisible-pattern",
+        "nature-never"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 23.57,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-08",
+      "media": {
+        "src": "/horizon/m/night-clouds.webp",
+        "thumb": "/horizon/m/night-clouds-s.webp",
+        "w": 4000,
+        "h": 3000,
+        "cols": 8,
+        "rows": 6,
+        "contact": "27282f2c2c32313036302e33322f332f2c30322e302e2a2c282a32272b342a2c3532323838363a2f2e33323032302c2d34353c36383e3a3b403d3d42454244443f40443e3d3d3835454547504e4f59545259545259524f4e4947413e3c403c3747352a665a526f665f6b615b605853554f4b4a4642433f3a462b1c5e483b6b615c6259535a534d534e484e4a4447443e"
+      },
+      "year": 2026,
+      "aspect": 1.3333333333333333
+    },
+    {
+      "id": "night-leaves",
+      "kind": "photo",
+      "title": "Leaves under light at night",
+      "titleSource": "placeholder",
+      "ideas": [
+        "invisible-pattern",
+        "learn-to-see"
+      ],
+      "signals": [
+        "OBSERVE"
+      ],
+      "visibility": "public",
+      "hour": 1.42,
+      "hourSource": "exif",
+      "domains": [
+        "observe"
+      ],
+      "captured": "2026-07",
+      "media": {
+        "src": "/horizon/m/night-leaves.webp",
+        "thumb": "/horizon/m/night-leaves-s.webp",
+        "w": 3000,
+        "h": 4000,
+        "cols": 6,
+        "rows": 8,
+        "contact": "0f0e210d0c1e100e1f0f0e1e0f0f1e0e0d1b3638452525360f1024181b2c0e0c1c11101fa8abab7f808a161a2c191d2f12142412112081868a80868b3f44503f46522e36420e0c1d2528372b313e454d5879888e232a3a0d0d1d1514260d0d22212839354352181c2d1314231110200f0f1f1a20301317271213211111200f0d1e0f0e1e101020100f1f100f1f0f0e1d"
+      },
+      "year": 2026,
+      "aspect": 0.75
+    },
+    {
+      "id": "moments-room",
+      "kind": "room",
+      "title": "Moments",
+      "ideas": [
+        "learn-to-see"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "observe",
+        "make"
+      ],
+      "words": "The photographs as an orbit you can drag through.",
+      "glyph": "◌",
+      "href": "/moments.html",
+      "live": {
+        "form": "room",
+        "access": "public",
+        "checked": "2026-11-30",
+        "url": "/moments.html",
+        "embed": true
+      },
+      "year": null,
+      "aspect": null
+    },
+    {
+      "id": "becoming-room",
+      "kind": "room",
+      "title": "Becoming",
+      "ideas": [
+        "becoming-something",
+        "words-environments",
+        "seeking-devices"
+      ],
+      "visibility": "public",
+      "hourSource": "unrecorded",
+      "domains": [
+        "think",
+        "write"
+      ],
+      "words": "An interactive philosophical atlas.",
+      "glyph": "△",
+      "href": "/becoming.html",
+      "live": {
+        "form": "room",
+        "access": "public",
+        "checked": "2026-11-30",
+        "url": "/becoming.html",
+        "embed": true
+      },
+      "year": null,
+      "aspect": null
+    }
+  ],
+  "environment": {
+    "lightingDay": 192
+  }
+}

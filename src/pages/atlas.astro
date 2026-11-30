@@ -1,0 +1,282 @@
+---
+import publicAtlas from '../data/public-creative-atlas.json';
+const items = publicAtlas.items;
+const domains = publicAtlas.domains;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Public Creative Atlas — Icy Clearer</title>
+  <meta name="description" content="Curated public portfolio of verified live websites, instruments, and interactive creations from the Icy Clearer ecosystem." />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070c17;
+      --surface: #0e1629;
+      --surface-2: #142038;
+      --line: rgba(148, 184, 232, 0.22);
+      --gold: #f2cc8f;
+      --cyan: #38bdf8;
+      --mint: #34d399;
+      --ink: #eff4fb;
+      --muted: #93a7c4;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 90% 10%, rgba(242, 204, 143, 0.09), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    main { max-width: 1240px; margin: 0 auto; padding: 12px 24px 72px; }
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 30px;
+      background: linear-gradient(155deg, rgba(16, 26, 48, 0.92), rgba(8, 13, 24, 0.94));
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+      font-weight: 500;
+      line-height: 1.04;
+    }
+    .hero p { margin: 0; max-width: 68ch; color: var(--muted); font-size: 0.96rem; }
+    .boundary-note {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      background: rgba(16, 48, 39, 0.28);
+      color: #c5f7e2;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .pill[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .search-input {
+      min-width: 240px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.86rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.hidden { display: none; }
+    .thumb {
+      aspect-ratio: 16 / 10;
+      background: #04070f;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .meta { font-family: var(--mono); font-size: 0.72rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; }
+    .card h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; line-height: 1.15; }
+    .card p { margin: 0; font-size: 0.88rem; color: #c4d3e8; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+    .foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 184, 232, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .launch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+    .launch:hover { background: rgba(56, 189, 248, 0.3); text-decoration: none; }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a href="/">← ICY CLEARER HOME</a>
+    <nav class="nav-links" aria-label="Public Creative Atlas navigation">
+      <a href="/creations.html">Pigment Palette</a>
+      <a href="/world.html">App World 3D</a>
+      <a href="/renaissance.html">Renaissance Study</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">CURATED PUBLIC PORTFOLIO · VERIFIED LIVE DEPLOYMENTS</p>
+      <h1>Public Creative Atlas</h1>
+      <p>
+        Live websites, observatories, learning platforms, and creative instruments published across the Icy Clearer ecosystem — each paired with an actual live capture and verified public URL.
+      </p>
+      <div class="boundary-note">
+        Curated Public Projection ({items.length} verified public works · verified {publicAtlas.generatedAt.slice(0, 10)}) — {publicAtlas.privacyGuarantee}
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="pills" role="group" aria-label="Filter public works by domain">
+        <button type="button" class="pill" data-domain="" aria-pressed="true">All ({items.length})</button>
+        {domains.map((d) => (
+          <button type="button" class="pill" data-domain={d.id} aria-pressed="false">{d.glyph} {d.label} ({d.count})</button>
+        ))}
+      </div>
+      <input type="search" id="atlas-search" class="search-input" placeholder="Search public creations…" aria-label="Search public creations" />
+    </div>
+
+    <section class="grid" id="atlas-grid" aria-label="Public creations catalog">
+      {items.map((item) => (
+        <article
+          class="card"
+          data-domain={item.domainId}
+          data-haystack={`${item.displayName} ${item.shortDescription} ${item.categoryLabel} ${item.capabilities.join(' ')} ${item.technologies.join(' ')}`.toLowerCase()}
+        >
+          {item.previewImage && (
+            <div class="thumb">
+              <img src={item.previewImage} alt={`${item.displayName} live preview`} loading="lazy" />
+            </div>
+          )}
+          <div class="body">
+            <span class="meta">{item.domainId} · {item.categoryLabel} · {item.lifecycle}</span>
+            <h2>{item.displayName}</h2>
+            <p>{item.shortDescription}</p>
+            {item.capabilities.length > 0 && (
+              <div class="chips">
+                {item.capabilities.slice(0, 4).map((c) => <span class="chip">{c}</span>)}
+              </div>
+            )}
+            <div class="foot">
+              <span class="meta" style="color:var(--muted)">Verified {item.lastVerified ?? 'recorded'}</span>
+              {item.verifiedPublicUrls[0] && (
+                <a class="launch" href={item.verifiedPublicUrls[0]} target="_blank" rel="noopener noreferrer">
+                  Open Live ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <script>
+    const pills = [...document.querySelectorAll<HTMLButtonElement>('.pill[data-domain]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('#atlas-grid .card')];
+    const search = document.getElementById('atlas-search') as HTMLInputElement;
+    let activeDomain = '';
+    function apply() {
+      const q = (search?.value || '').trim().toLowerCase();
+      for (const card of cards) {
+        const dOk = !activeDomain || card.dataset.domain === activeDomain;
+        const qOk = !q || (card.dataset.haystack || '').includes(q);
+        card.classList.toggle('hidden', !(dOk && qOk));
+      }
+    }
+    for (const pill of pills) {
+      pill.addEventListener('click', () => {
+        activeDomain = pill.dataset.domain || '';
+        for (const p of pills) p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
+        apply();
+      });
+    }
+    search?.addEventListener('input', apply);
+  </script>
+</body>
+</html>

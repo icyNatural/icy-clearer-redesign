@@ -1,4 +1,5 @@
 ---
+import { visibleRoom } from '../lib/public-field.mjs';
 import "../styles/foundation.css";
 import MediaRoom from '../components/MediaRoom.astro';
 import NaturalObjects from '../components/NaturalObjects.astro';
@@ -10,7 +11,7 @@ import { resolve } from 'node:path';
 const raw = import.meta.env.DEV && import.meta.env.MODE === 'author'
   ? readFileSync(resolve(process.cwd(), 'src/data/media/natural.json'), 'utf8')
   : manifest;
-const items = JSON.parse(raw);
+const items = visibleRoom(JSON.parse(raw), 'natural', import.meta.env.DEV && import.meta.env.MODE === 'author');
 ---
 <html lang="en">
 <head>

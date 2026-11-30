@@ -1,4 +1,5 @@
 ---
+import { publicMoments } from '../lib/public-field.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -8,7 +9,7 @@ import '../styles/media-room.css';
 import '../styles/moments.css';
 const author = import.meta.env.DEV && import.meta.env.MODE === 'author';
 const raw = author ? readFileSync(resolve(process.cwd(), 'src/data/media/moments.json'), 'utf8') : rawManifest;
-const items = JSON.parse(raw).filter((item: any) => !item.deleted);
+const items = author ? JSON.parse(raw).filter((item: any) => !item.deleted) : publicMoments(JSON.parse(raw));
 const featured = items.find((item: any) => item.kind === 'image' && item.featured) || items.find((item: any) => item.kind === 'image');
 const galleryItems = featured ? [featured, ...items.filter((item: any) => item !== featured)] : items;
 const value = (item: any, field: string) => item.overrides?.[field] ?? item[field] ?? item.metadata?.[field] ?? '';

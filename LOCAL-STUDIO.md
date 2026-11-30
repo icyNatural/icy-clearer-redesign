@@ -20,7 +20,7 @@ Phones use a longer canvas with three wide entrances in vertical order; desktop 
 
 New image/video pieces are measured before placement and start with native proportions and FIT. Shorts URLs use a 9:16 aspect hint rather than YouTube oEmbed's landscape player dimensions. Corner resizing preserves the current proportions for measured media; hold Shift to reshape freely. FIT/FILL and explicit aspect controls remain available. Replacement preserves your existing frame. Mobile and desktop placement remain separately authored; percentage-based frames can change proportion on different viewport shapes, while FIT keeps the content undistorted.
 
-The page is a canvas: drop one or several JPG/JPEG/PNG/WEBP/GIF/MP4/WEBM files directly onto it. New pieces are centered near the drop point (clamped to the room bounds), slightly staggered for multiple files, and immediately selected. Files are copied into the current room with content-hashed names; **SAVE** persists placement. Each file is limited to 23 MB.
+The page is a canvas: drop one or several JPG/JPEG/PNG/WEBP/GIF/MP4/WEBM files directly onto it. New pieces are centered near the drop point (clamped to the room bounds), slightly staggered for multiple files, and immediately selected. Originals are copied into `.icy-private/originals` with content-hashed names, and the editor receives a derivative; **SAVE** persists placement. Each file is limited to 23 MB.
 
 Paste a clipboard image with **Ctrl+V** while focus is outside a text field. It appears near the visible canvas center. Native paste and undo remain available while typing into fields.
 
@@ -70,7 +70,7 @@ The authoring middleware runs only in Astro's `author` dev mode. It accepts same
 
 Public route: `/moments.html`. HOME's existing Lens Captured photo (`home-sky`) links here; its image, link, frame, crop, fitting and placement are still independently editable in HOME Studio. There is no second entrance and no automatic HOME image replacement.
 
-Use `/moments.html?edit=1` with `npm run edit`. **+ UPLOAD PHOTOS** opens the native file picker directly and accepts multiple JPG/JPEG/PNG/WEBP/GIF photos (23 MB each). Drop and clipboard image paste use the same existing upload pipeline. HEIC/HEIF is not supported: export those photos as JPEG first. Uploaded originals are retained unchanged; a high-quality, auto-oriented WebP display copy (up to 1600 pixels per side) keeps the stream lighter. The larger view loads the original only when opened. Lazy loading, async decoding and reserved image/frame dimensions limit initial loading and layout shifts. If preview decoding fails, the original remains available as the display fallback.
+Use `/moments.html?edit=1` with `npm run edit`. **+ UPLOAD PHOTOS** opens the native file picker directly and accepts multiple JPG/JPEG/PNG/WEBP/GIF photos (23 MB each). Drop and clipboard image paste use the same existing upload pipeline. HEIC/HEIF is not supported: export those photos as JPEG first. New originals are retained unchanged under `.icy-private/originals/moments`. The public stream and detail viewer use an auto-oriented WebP display copy up to 1600 pixels per side. Lazy loading, async decoding and reserved dimensions limit layout shifts. A failed conversion leaves the original in the private originals folder.
 
 New photos automatically append to a one-column mobile stream, two columns on medium screens and three on wide screens. No manual positioning is required. Each stream slot is a small Studio canvas: drag, resize, Size, crop, FIT/FILL, tilt, shape and layer controls operate within that photo's slot. Mobile/desktop frames save separately. Slots reflow as photos are added/deleted; moving a photo adjusts its composition within its slot, not the ordering of the stream. Duplicate adds another slot. A FEATURED checkbox gives one photo a wider desktop slot; it is stored for future integration but does not sync HOME or Photogression.
 
@@ -78,7 +78,7 @@ All metadata is optional. TITLE is the detail heading, LABEL is the visible capt
 
 On phones, swipe over unselected photos to scroll; tap to select a photo, then drag that selected photo to move it or its corner to resize. The bottom Studio panel occupies at most 36% of screen height and scrolls independently. Upload/save controls have 44px minimum touch targets. No hover is needed.
 
-To edit from a phone on your trusted LAN, run `npm run edit -- --host 0.0.0.0` and open the Network address printed by Astro, followed by `/moments.html?edit=1`. The phone must reach the computer (same trusted network and firewall access). Do not port-forward or expose this author server publicly. Changes save into this project on the computer; they are not phone-browser storage. Public production remains a static build; making saved photos public still requires the existing manual build/publishing workflow. No publishing or cloud infrastructure has been added.
+Use the editor on the computer. The phone launcher opens the static visitor preview through Tailscale Serve HTTPS. Changes save into this project on the computer. New uploads and replacements start as drafts. Set Visibility to public and Save when you have reviewed the derivative and caption, then rebuild the visitor preview.
 
 Visitors can open photos in an accessible large-image dialog with next/previous, Close, Escape and browser Back. Optional links are shown inside detail instead of hijacking the photo tap. Normal pages have no Studio chrome; production does not load the authoring module even with `?edit=1`.
 
@@ -96,14 +96,12 @@ Basketball uses the real existing `/media/home/life/64675-basketball.mp4` and it
 
 Regression: `node tools/test-natural-play.mjs` against an isolated author server; `PLAY_TEST_ORIGIN` overrides its default port 4347. It backs up/restores Natural and checks protected room files/uploads, including existing Moments photos. No other room data should be changed to test PLAY.
 
-## Phone / Tailscale startup diagnostics
+## Phone / Tailscale
 
-Keep using `npm run edit -- --host 0.0.0.0 --port 4321 --force`. Open the laptop's Tailscale address with `?edit=1`. Requests remain relative to the page origin; localhost and the laptop's Tailscale address can each write to their own same-origin endpoints. External origins are still rejected. Do not expose the server publicly.
+**Open ICY on my phone.cmd** builds into `.icy-phone-preview`, starts the static server on loopback port 4390 and runs Tailscale Serve HTTPS on port 8443 in the foreground. Open the printed HTTPS address on the phone while Tailscale is active. Close the Serve window to end access. Tailnet grants control which devices can view it.
 
-Author startup now yields a page frame before loading Studio. A small **Local Studio** status appears during startup and disappears on success. If startup fails or the editor module takes more than 12 seconds, it remains visible. Tap it for the current stage, elapsed timings, browser errors, completed resource requests, origin, object/node counts and paint timings. The stages distinguish HTML received, editor module loading, editor initialization and ready. A network failure before HTML arrives cannot be diagnosed by an in-page script; capture the phone's browser Network log in that case. Completed resource timing is not a list of still-pending requests.
+Both Studio editors bind to loopback. Open Horizon Studio on 4322 with its launcher or use the Local Studio URLs above on 4321. Archive browsing, private derivatives, and editing endpoints stay on that computer.
 
-HTTP Tailscale is not a secure browser context. Scene IDs use `crypto.getRandomValues`, which works there, rather than `crypto.randomUUID`, which was unavailable there and broke adding/duplicating media. This does not change endpoint permissions or require HTTPS.
+Visitor diagnostics are off by default. To enable a local diagnostics session, close the normal server and run `node tools/device-preview.mjs --diagnostics` after building `.icy-phone-preview`. Reports contain the public route, viewport dimensions, LCP, layout shift and an error count. They are saved under `.icy-private/device-reports`.
 
-`node tools/test-author-network.mjs` checks both origins, desktop/mobile emulation, first paint before initialization, module failure/stall recovery, broken HMR, same-origin security and production-output isolation. `AUTHOR_TEST_ORIGINS` overrides the comma-separated origins. It discovers an existing Playwright installation like the Moments test; it installs nothing. Run `npm run build` first for its production scan. Use `MOMENTS_TEST_ORIGIN=http://100.118.199.50:4321` with the Moments regression to exercise actual writes and persistence, with data backup/restoration.
-
-Desktop browser touch/mobile emulation does **not** validate a physical phone's browser engine, Tailscale tunnel, memory limits or native photo-gallery picker. Those require testing on the phone. See `AUTHOR-NETWORK-DIAGNOSIS.md` for the measured findings and remaining limitation.
+The screenshots in the review use desktop Chromium with emulated phone sizes. Run the separate physical-phone checklist before relying on the Tailscale path.

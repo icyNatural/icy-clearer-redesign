@@ -1,0 +1,62 @@
+---
+// ICY Constellation — the same things, regrouped. An environment over the shared ICY Field. Not a timeline.
+import { loadField, safeJson, DOMAINS, kindWord } from '../lib/field';
+import '../styles/constellation.css';
+import '../styles/field-viewer.css';
+const data = loadField();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ICY — Constellation</title>
+  <meta name="description" content="The same photographs, writing, sound and creations, regrouped by thought, by what was being done, by year, or by the hour — only recorded connections drawn." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Recursive:wght,CASL,MONO@300..700,0..1,0..1&display=swap" rel="stylesheet" />
+  {data.author && <meta name="robots" content="noindex" />}
+</head>
+<body class="cn">
+  <a class="cn-skip" href="#cn-list">Skip to the pieces as a list</a>
+  <header class="cn-top">
+    <a class="cn-mark" href="/constellation.html">ICY <span>constellation</span></a>
+    <nav aria-label="Other ways in">
+      <a href="/horizon.html">horizon</a><a href="/listen.html">listening</a><a href="/field-index.html">list</a><a href="/experiments.html">all ways</a>
+      {data.author && <a href="/horizon-studio.html">studio</a>}
+    </nav>
+  </header>
+
+  <div class="cn-sky" aria-hidden="true"></div>
+  <svg class="cn-lines" aria-hidden="true"></svg>
+  <div class="cn-anchors" aria-hidden="true"></div>
+  <ul class="cn-pieces" id="cn-list" aria-label="Pieces">
+    {data.entries.map((e: any) => (
+      <li class={`cn-p kind-${e.kind}${e.visibility !== 'public' ? ' is-draft' : ''}`} data-id={e.id}>
+        <button type="button" aria-label={`${e.title} — ${kindWord[e.kind] ?? e.kind}${e.visibility !== 'public' ? `, ${e.visibility}` : ''}`}>
+          {e.media ? <img src={e.media.thumb} alt="" loading="lazy" decoding="async" style={`view-transition-name: item-${e.id}`} />
+                   : <span class="cn-g" style={`view-transition-name: item-${e.id}`}>{e.glyph ?? (e.kind === 'note' ? '❝' : '·')}</span>}
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <div class="cn-sel" hidden><span class="cn-sel-t"></span><button type="button" class="cn-sel-go">look closer ›</button></div>
+
+  <div class="cn-turret" role="radiogroup" aria-label="Regroup the same pieces by">
+    <span class="cn-turret-name" aria-hidden="true">regroup by</span>
+    <button type="button" role="radio" data-lens="thoughts" aria-checked="true">thought</button>
+    <button type="button" role="radio" data-lens="doing" aria-checked="false">doing</button>
+    <button type="button" role="radio" data-lens="years" aria-checked="false">years</button>
+    <button type="button" role="radio" data-lens="clock" aria-checked="false">clock</button>
+  </div>
+  <p class="cn-say" aria-live="polite"></p>
+  <div class="cn-zoom"><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><button type="button" data-zoom="0" aria-label="Fit everything">fit</button></div>
+
+  <script type="application/json" id="cn-data" set:html={safeJson({ ...data, domains: DOMAINS })}></script>
+  <script>
+    import { startConstellation } from '../scripts/constellation';
+    startConstellation();
+  </script>
+</body>
+</html>

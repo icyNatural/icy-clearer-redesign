@@ -44,3 +44,9 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Horizon review
+
+Run `npm ci` and `npm run build` with Node.js 24 and FFmpeg on PATH, then run `npm run preview` and open `/horizon.html`. The visitor build includes the released Field records and reviewed media.
+
+Horizon Studio runs locally with `npm run edit`. To connect local archives, copy `src/data/horizon/archive.example.json` to `.icy-private/archive.json` and fill in your local archive paths. The example starts with empty archive roots. Existing drafts and private media belong in the local authoring project.

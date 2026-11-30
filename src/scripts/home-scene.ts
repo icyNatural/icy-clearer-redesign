@@ -8,7 +8,7 @@ export function homeReflectionSources(home: any[], moments: any[]) {
   const photos = moments.filter(item => !item.deleted && item.kind === 'image');
   // The tree beside the water, already part of Moments. Fall back to another
   // current photo when that observation has been removed from the collection.
-  const organic = photos.find(item => item.src === '/media/moments/8ab1211304f32cabe911.jpg') || photos[2] || photos[0];
+  const organic = photos.find(item => item.displaySrc === '/media/moments/8ab1211304f32cabe911.jpg.display.webp') || photos[2] || photos[0];
   const game = home.find(item => !item.deleted && item.group === 'games');
   const image = (item: any) => item?.displaySrc || item?.src || item?.metadata?.thumbnail || (item?.kind === 'image' ? item.source : '') || '';
   // Reuse the HOME background's cached lake photograph rather than loading a

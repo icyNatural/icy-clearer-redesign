@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0.0",
+  "boundary": "public-curated-sanitized",
+  "privacyGuarantee": "Strictly excludes private/local-only projects, local filesystem paths, credentials, and internal loopback endpoints.",
+  "generatedAt": "2026-11-28T18:50:54.226Z",
+  "count": 8,
+  "domains": [
+    {
+      "id": "natural",
+      "label": "Natural",
+      "glyph": "☀",
+      "accent": "#f59e0b",
+      "tagline": "Sun, horizon, weather, physiology, vitality & biological rhythms",
+      "count": 3
+    },
+    {
+      "id": "creations",
+      "label": "Creations",
+      "glyph": "✦",
+      "accent": "#f2cc8f",
+      "tagline": "Living websites, portfolios, ateliers, generators & public worlds",
+      "count": 2
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge",
+      "glyph": "◇",
+      "accent": "#c084fc",
+      "tagline": "Independent studies, language archives, branch ledgers & research",
+      "count": 2
+    },
+    {
+      "id": "gaming",
+      "label": "Gaming",
+      "glyph": "❖",
+      "accent": "#2dd4bf",
+      "tagline": "Game OS, retro computing studios, interactive play & Dreamcast homebrew",
+      "count": 1
+    }
+  ],
+  "items": [
+    {
+      "systemId": "icy-independent-studies",
+      "displayName": "ICY Independent Studies",
+      "shortDescription": "Public independent-study curriculum platform with local-only learning progress and portable Markdown/JSON course authoring.",
+      "domainId": "knowledge",
+      "categoryLabel": "Education",
+      "lifecycle": "active",
+      "verifiedPublicUrls": [
+        "https://study.icyclearer.com/"
+      ],
+      "capabilities": [
+        "Independent study courses",
+        "Materials science curriculum",
+        "Local-only learning progress",
+        "Browser course and module authoring",
+        "Portable JSON and Markdown import/export",
+        "GitHub Actions validated automatic deployment"
+      ],
+      "technologies": [
+        "Astro",
+        "TypeScript",
+        "Static HTML"
+      ],
+      "demonstrations": [
+        "Materials Science Interactive Courses",
+        "Offline Browser Authoring & Portable JSON/MD Export"
+      ],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/icy-independent-studies.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "systemId": "energy-deployment",
+      "displayName": "ENERGY production web deployment",
+      "shortDescription": "Production Web (Deployment).",
+      "domainId": "natural",
+      "categoryLabel": "Deployment",
+      "lifecycle": "active",
+      "verifiedPublicUrls": [
+        "https://phases.icynatural.now/"
+      ],
+      "capabilities": [
+        "public Observatory",
+        "public Instruments",
+        "public Atlas",
+        "public System surface"
+      ],
+      "technologies": [
+        "Lovable hosting",
+        "custom domain"
+      ],
+      "demonstrations": [],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/energy.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-09-22"
+    },
+    {
+      "systemId": "autonomic-regulation-model",
+      "displayName": "Autonomic Regulation Model",
+      "shortDescription": "Interactive physiological model of autonomic nervous system balance and recovery dynamics.",
+      "domainId": "natural",
+      "categoryLabel": "Research Module",
+      "lifecycle": "module",
+      "verifiedPublicUrls": [
+        "https://icynatural.github.io/Autonomic-Regulation-Model/"
+      ],
+      "capabilities": [
+        "mobilization/restoration model",
+        "breathing/rhythm/cognition inputs"
+      ],
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "demonstrations": [],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/autonomic-regulation-model.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "systemId": "semantic-archaeology",
+      "displayName": "Semantic Archaeology",
+      "shortDescription": "Interactive etymology and semantic history atlas for excavating how words shift across roots and contexts.",
+      "domainId": "knowledge",
+      "categoryLabel": "Application",
+      "lifecycle": "canonical",
+      "verifiedPublicUrls": [
+        "https://language.icynatural.now/"
+      ],
+      "capabilities": [
+        "word excavation",
+        "historical forms",
+        "discovery galleries",
+        "collections"
+      ],
+      "technologies": [
+        "responsive web application"
+      ],
+      "demonstrations": [
+        "Interactive Word Etymology & Semantic Shift Atlas"
+      ],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/semantic-archaeology.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "systemId": "sun-earth-horizon",
+      "displayName": "Sun · Earth · Horizon",
+      "shortDescription": "Interactive world-understanding observatory exploring solar altitude, twilight geometry, horizon arcs, and Earth rhythms.",
+      "domainId": "natural",
+      "categoryLabel": "Application",
+      "lifecycle": "canonical",
+      "verifiedPublicUrls": [
+        "https://wonder.icynatural.now/"
+      ],
+      "capabilities": [
+        "rotatable planet",
+        "Earth/Sun/atmosphere controls",
+        "guided phenomena",
+        "simulation speed"
+      ],
+      "technologies": [
+        "browser 3D simulation"
+      ],
+      "demonstrations": [
+        "Interactive Solar Geometry & Horizon Arcs"
+      ],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/sun-earth-horizon.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "systemId": "portfolio",
+      "displayName": "Chad Hamilton Portfolio",
+      "shortDescription": "Public engineering portfolio showcasing Chad Hamilton's software, local AI systems, and creative instruments.",
+      "domainId": "creations",
+      "categoryLabel": "Presentation Layer",
+      "lifecycle": "canonical",
+      "verifiedPublicUrls": [
+        "https://icynatural.github.io/chad-hamilton-portfolio/"
+      ],
+      "capabilities": [
+        "case studies",
+        "evidence gallery",
+        "responsive validation",
+        "public disclosure layer"
+      ],
+      "technologies": [
+        "Astro 6",
+        "React 19",
+        "Tailwind CSS 4",
+        "GitHub Actions",
+        "GitHub Pages"
+      ],
+      "demonstrations": [
+        "Interactive Software & Systems Portfolio"
+      ],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/portfolio.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "systemId": "icy-game-os",
+      "displayName": "Icy Game OS",
+      "shortDescription": "Expressive game library, critical evaluation system, and playable design archive.",
+      "domainId": "gaming",
+      "categoryLabel": "Application",
+      "lifecycle": "experiment",
+      "verifiedPublicUrls": [
+        "https://icynatural.github.io/icyNatural-game-os/"
+      ],
+      "capabilities": [
+        "attention/control/engagement UI experiments",
+        "state controls"
+      ],
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "demonstrations": [],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/icy-game-os.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    },
+    {
+      "systemId": "icy-clear-v2",
+      "displayName": "Icy Clear v2 / Icy Clearer",
+      "shortDescription": "Public living archive of gaming, basketball, photography, music, software creations, and personal perspective.",
+      "domainId": "creations",
+      "categoryLabel": "Application",
+      "lifecycle": "active",
+      "verifiedPublicUrls": [
+        "https://icynatural.github.io/icy-clear-v2/",
+        "https://icyclearer.com/"
+      ],
+      "capabilities": [
+        "deployed web experience"
+      ],
+      "technologies": [
+        "Astro",
+        "CSS",
+        "GitHub Pages",
+        "custom domain"
+      ],
+      "demonstrations": [
+        "Interactive Creations Pigment Palette",
+        "3D Orbital App World Atlas",
+        "Creative Computing Renaissance WebGL Study"
+      ],
+      "relatedIds": [],
+      "previewImage": "/atlas-previews/icy-clear-v2.png",
+      "previewKind": "captured",
+      "lastVerified": "2026-11-28"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+---
+// The Drawer — a plain, complete, accessible list of everything in the ICY Field. Never the front door; always available.
+import { loadField, DOMAINS, fmtHour, kindWord, hourWord } from '../lib/field';
+const data = loadField();
+const byKind = [...data.entries].sort((a: any, b: any) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title));
+const kinds = [...new Set(byKind.map((e: any) => e.kind))];
+const month = (c?: string) => c ? new Date(c.length === 7 ? c + '-15T12:00:00' : c).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ICY — Everything, listed</title>
+  <meta name="description" content="A plain list of every photograph, clip, sound, piece of writing, room and instrument, with links into each way of exploring them." />
+  {data.author && <meta name="robots" content="noindex" />}
+  <style is:global>
+    :root { --bg: #f4f0e8; --ink: #1b2420; --soft: #59625b; --line: #d9d2c5; --accent: #8a5a3b; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bg: #121417; --ink: #ebe5d9; --soft: #a59f93; --line: #2b3035; --accent: #e7b07c; } }
+    :root[data-theme='dark'] { --bg: #121417; --ink: #ebe5d9; --soft: #a59f93; --line: #2b3035; --accent: #e7b07c; }
+    * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif; }
+    a { color: inherit; } main { max-width: 52rem; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-weight: 400; font-size: 2rem; margin: 0 0 .3rem; letter-spacing: .03em; } h2 { font-weight: 400; font-size: 1.4rem; margin: 2.2rem 0 .6rem; border-top: 1px solid var(--line); padding-top: 1rem; text-transform: capitalize; }
+    .lead { color: var(--soft); max-width: 40rem; } .ways { display: flex; flex-wrap: wrap; gap: 8px; margin: 1rem 0; } .ways a, .ways span { font: 14px ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 99px; padding: 8px 12px; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+    ul.items { list-style: none; margin: 0; padding: 0; } .items li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+    .items li:target { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .items img, .items .g { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 1.4rem; }
+    .t { font-size: 1.1rem; margin: 0; } .m { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--soft); margin: .2rem 0; } .w { margin: .3rem 0; }
+    .go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: .4rem; } .go a { font: 13px ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 99px; padding: 6px 10px; text-decoration: none; min-height: 34px; display: inline-flex; align-items: center; }
+    .draft { color: var(--accent); font-weight: bold; } blockquote { margin: .4rem 0; padding-left: .8rem; border-left: 2px solid var(--accent); font-style: italic; }
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Everything, listed</h1>
+  <p class="lead">The same {data.entries.length} pieces you can meet on the shore, in the constellation or by listening — here as a plain list. Times say how they are known: <i>taken</i> (from the photograph), <i>posted</i> (from the original post), <i>saved</i> (file date) or <i>placed</i> (chosen by hand).</p>
+  <nav class="ways" aria-label="Ways in"><a href="/horizon.html">Horizon — by time of day</a><a href="/constellation.html">Constellation — by connection</a><a href="/listen.html">Listening — by sound</a><a href="/experiments.html">compare the ways</a><a href="/">current home page</a>{data.author && <a href="/horizon-studio.html">studio</a>}</nav>
+  {kinds.map((k: string) => (
+    <section aria-labelledby={`k-${k}`}>
+      <h2 id={`k-${k}`}>{(kindWord[k] ?? k)}s</h2>
+      <ul class="items">
+        {byKind.filter((e: any) => e.kind === k).map((e: any) => (
+          <li id={e.id}>
+            {e.media ? <img src={e.media.thumb} alt="" loading="lazy" /> : <span class="g" aria-hidden="true">{e.glyph ?? (k === 'note' ? '❝' : '·')}</span>}
+            <div>
+              <p class="t">{e.title}{e.visibility !== 'public' && <span class="draft"> — {e.visibility}, only on this computer</span>}</p>
+              <p class="m">{e.anchor === 'recorded' ? `${hourWord(e.hourSource)} ${fmtHour(e.hour)}${e.captured ? ` · ${month(e.captured)}` : ''}` : e.hourSource === 'file' ? `untimed · file saved${e.captured ? ` ${month(e.captured)}` : ''}` : e.shoreHour != null ? hourWord(e.hourSource) : 'untimed'}{e.live && e.live.form !== 'writing' ? ` · ${e.live.form} · ${e.live.access === 'public' ? 'live' : e.live.access === 'this-computer' ? 'on this computer' : e.live.access}` : ''} · {e.domains.map((d: string) => DOMAINS.find(x => x.id === d)?.label ?? d).join(', ')}{e.titleSource === 'placeholder' ? ' · placeholder caption' : ''}</p>
+              {e.words && <p class="w">{e.words}</p>}
+              <div class="go">
+                <a href={`/horizon.html#/at/${e.id}`}>on the shore</a><a href={`/constellation.html#/at/${e.id}`}>in the constellation</a><a href={`/listen.html#/at/${e.id}`}>listening</a>
+                {e.live && e.live.access === 'public' && e.live.url && !['room', 'writing'].includes(e.live.form) && <a href={e.live.url} rel="noopener">open the {e.live.form} ↗</a>}
+                {e.href && e.href !== '#' && !(e.live && (e.live.access === 'not-online' || (e.live.access === 'public' && e.live.url === e.href + '/'))) && <a href={e.href}>{k === 'room' ? 'enter the room' : 'open'}{/^https?:/.test(e.href) ? ' ↗' : ''}</a>}
+                {(e.elsewhere ?? []).map((x: any) => <a href={x.url} rel="noopener">also on {x.platform} ↗</a>)}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <section aria-labelledby="k-thoughts">
+    <h2 id="k-thoughts">Thoughts</h2>
+    {data.ideas.map((i: any) => <blockquote>{i.href ? <a href={i.href}>{i.words}</a> : i.words}{i.status === 'forming' && ' (forming)'}</blockquote>)}
+  </section>
+  <section aria-labelledby="k-else">
+    <h2 id="k-else">Elsewhere</h2>
+    <ul class="items">{data.places.map((p: any) => <li style="grid-template-columns:1fr"><div><p class="t">{p.url ? <a href={p.url} rel="me noopener">{p.platform} — {p.handle}</a> : `${p.platform} — ${p.handle}`}</p><p class="m">{p.carries}</p></div></li>)}</ul>
+  </section>
+</main>
+</body>
+</html>

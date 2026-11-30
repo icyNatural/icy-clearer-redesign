@@ -1,6 +1,9 @@
 import snapshot from '../../public/gaming/data/public-snapshot.json';
-import home from './media/home.json';
-import natural from './media/natural.json';
+import homeSource from './media/home.json';
+import naturalSource from './media/natural.json';
+import { visibleRoom } from '../lib/public-field.mjs';
+const home = visibleRoom(homeSource, 'home');
+const natural = visibleRoom(naturalSource, 'natural');
 import { introCopy } from './intro';
 
 // Only published evaluations and the existing curated media manifests.

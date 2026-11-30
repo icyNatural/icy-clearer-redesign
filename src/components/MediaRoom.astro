@@ -1,4 +1,5 @@
 ---
+import { visibleRoom, publicMoments } from '../lib/public-field.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,8 +12,9 @@ const { room, overlay = false } = Astro.props;
 const manifests = import.meta.glob('../data/media/*.json', { query: '?raw', import: 'default', eager: true });
 const author = import.meta.env.DEV && import.meta.env.MODE === 'author';
 const raw = author ? readFileSync(resolve(process.cwd(), 'src/data/media', `${room}.json`), 'utf8') : manifests[`../data/media/${room}.json`] as string;
-const items = JSON.parse(raw);
-const reflections = room === 'home' ? homeReflectionSources(items, JSON.parse(manifests['../data/media/moments.json'] as string || '[]')) : undefined;
+const items = visibleRoom(JSON.parse(raw), room, author);
+const moments = JSON.parse(manifests['../data/media/moments.json'] as string || '[]');
+const reflections = room === 'home' ? homeReflectionSources(items, author ? moments : publicMoments(moments)) : undefined;
 const placement = (p: any, prefix: string) => p ? `--${prefix}x:${p.x}%;--${prefix}y:${p.y}%;--${prefix}w:${p.width}%;--${prefix}h:${p.height}%;` : '';
 const style = (item: any) => `${placement(item.desktop, 'd')}${placement(item.mobile ?? item.desktop, 'm')}--rotation:${item.rotation ?? 0}deg;--layer:${item.z ?? 1};--crop:${item.objectPosition ?? '50% 50%'};--media-fit:${item.fit === 'contain' ? 'contain' : 'cover'};`;
 const radii: Record<string, string> = { rectangle: '2px', arch: '48% 48% 2px 2px', round: '50%', organic: '43% 57% 61% 39% / 56% 37% 63% 44%' };

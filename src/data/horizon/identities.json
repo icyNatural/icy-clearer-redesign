@@ -1,0 +1,49 @@
+{
+  "places": [
+    {
+      "id": "youtube",
+      "platform": "YouTube",
+      "handle": "@icyclear",
+      "carries": "Play — game clips and shorts. Shown as ChadNatural (earlier Cee Ham).",
+      "role": "channel",
+      "url": "https://youtube.com/@icyclear",
+      "public": true
+    },
+    {
+      "id": "instagram",
+      "platform": "Instagram",
+      "handle": "@icyclearer",
+      "carries": "Captures and moments.",
+      "role": "channel",
+      "url": "https://instagram.com/icyclearer",
+      "public": true
+    },
+    {
+      "id": "x",
+      "platform": "X",
+      "handle": "@icyclearer",
+      "carries": "Short thoughts in public.",
+      "role": "channel",
+      "url": "https://x.com/icyclearer",
+      "public": true
+    },
+    {
+      "id": "github",
+      "platform": "GitHub",
+      "handle": "icynatural",
+      "carries": "The instruments, in source form.",
+      "role": "channel",
+      "url": "https://github.com/icynatural",
+      "public": true
+    },
+    {
+      "id": "discord",
+      "platform": "Discord",
+      "handle": "idoautographs",
+      "carries": "Gaming handle. No public profile link yet.",
+      "role": "channel",
+      "url": "",
+      "public": true
+    }
+  ]
+}

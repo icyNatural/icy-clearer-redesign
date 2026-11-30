@@ -33,3 +33,11 @@ Desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+# ICY Horizon: private/draft derivatives and cached sources — never commit or deploy
+.horizon-private/
+.horizon-preview/
+.horizon-scale/
+.icy-private/
+docs/horizon/device-reports/
+.icy-phone-preview/

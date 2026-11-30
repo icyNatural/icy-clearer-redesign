@@ -1,10 +1,15 @@
+import { publicMoments, visibleRoom } from '../lib/public-field.mjs';
 // Living Homepage & Individual Worlds data manifest.
 // Composes verified media, links, and records from existing room manifests so
 // additions in Local Studio or projects.ts surface without rewriting layouts.
 
-import homeManifest from './media/home.json';
-import momentsManifest from './media/moments.json';
-import naturalManifest from './media/natural.json';
+import homeSource from './media/home.json';
+import momentsSource from './media/moments.json';
+import naturalSource from './media/natural.json';
+
+const homeManifest = visibleRoom(homeSource, 'home');
+const momentsManifest = publicMoments(momentsSource);
+const naturalManifest = visibleRoom(naturalSource, 'natural');
 import snapshot from '../../public/gaming/data/public-snapshot.json';
 import { artifacts, lenses } from './projects';
 import { homeContent } from './home';

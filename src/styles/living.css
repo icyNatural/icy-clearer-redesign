@@ -1,0 +1,31 @@
+/* Living creations — the running thing inside any environment's viewer (shared by Horizon, Constellation, Listening). Viewers are dark. */
+/* the living stage in the viewer */
+.hz-livestage { width: min(96vw, 1320px); height: 100%; display: grid; grid-template-rows: 1fr auto; gap: .6rem; padding: .8rem 0 0; min-height: 0; }
+.hz-livestage.is-awake { grid-template-rows: auto 1fr; }
+.hz-livestage .hz-liveframe { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 8px; background: #fff; min-height: 0; }
+.hz-livestage:fullscreen { width: 100vw; height: 100vh; padding: 0; background: #0b0d10; }
+.hz-livestage:fullscreen .hz-liveframe { border-radius: 0; }
+.hz-lv-wake { position: relative; border: 0; padding: 0; margin: 0 auto; background: none; cursor: pointer; color: inherit; min-height: 0; max-height: 100%; display: grid; place-items: center; }
+.hz-lv-poster { max-width: 100%; max-height: calc(100dvh - 15rem); display: block; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.45); object-fit: contain; }
+.hz-lv-poster.is-doc { margin: 0 auto; max-height: calc(100dvh - 19rem); filter: saturate(.85); }
+.hz-lv-call { position: absolute; left: 50%; bottom: 1.2rem; translate: -50% 0; white-space: nowrap; font-size: .82rem; letter-spacing: .1em; padding: .75rem 1.2rem; border-radius: 99px; background: rgba(239,234,224,.94); color: #0b0d10; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+.hz-lv-wake:hover .hz-lv-call, .hz-lv-wake:focus-visible .hz-lv-call { background: #fff; }
+.hz-lv-wake:focus-visible { outline: 2px solid #efeae0; outline-offset: 4px; border-radius: 10px; }
+.hz-lv-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; min-height: 2.5rem; }
+.hz-lv-state { font-size: .72rem; letter-spacing: .08em; opacity: .75; margin-right: .4rem; }
+.hz-lv-btn { font: inherit; font-size: .74rem; letter-spacing: .06em; color: inherit; background: none; border: 1px solid rgba(239,234,224,.35); border-radius: 99px; padding: .45rem .9rem; min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+.hz-lv-note { max-width: 36rem; margin: 1rem auto 0; text-align: center; font-size: .9rem; line-height: 1.55; color: #cfc8bb; }
+.hz-lv-note code { font-size: .78rem; background: rgba(255,255,255,.08); padding: .1rem .35rem; border-radius: 4px; word-break: break-all; }
+.hz-lv-glyph { font-size: 3rem; display: block; text-align: center; margin: 2rem auto 0; }
+.hz-livestage[data-access='documented'], .hz-livestage[data-access='not-online'] { grid-template-rows: auto auto; align-content: center; }
+.hz-info .verb, .fv-info .verb { font-size: .74rem; padding: .2rem .55rem; border-radius: 99px; background: rgba(239,234,224,.1); }
+.hz-lv-note { margin: 0 auto .8rem; }
+.fv-stage .hz-livestage { width: min(100%, 1320px); height: 100%; }
+.fv:has(.hz-livestage.is-awake) .fv-info { max-height: 18dvh; overflow-y: auto; }
+@media (max-width: 640px) {
+  .hz-lv-call { font-size: .74rem; padding: .65rem 1rem; }
+  .hz-livestage { width: 100vw; padding: .4rem .4rem 0; }
+  .fv-stage .hz-livestage { width: 100%; }
+}
+/* the dev-only Astro toolbar would sit on top of each environment's controls in the local preview (it never exists in a build) */
+astro-dev-toolbar { display: none !important; }

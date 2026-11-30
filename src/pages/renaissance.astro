@@ -1,0 +1,415 @@
+---
+// RENAISSANCE — Living Creative Computing Study (SEGA Dreamcast PVR2 · Demoscene · Modern WebGL Geometry)
+// Additive standalone route on icyclearer.com; preserves all existing Archive & WORLD pages untouched.
+---
+
+<html lang="en" data-mode="renaissance">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Icy Clearer — Creative Computing Renaissance</title>
+  <meta name="description" content="Hardware-responsive Three.js creative computing study inspired by SEGA Dreamcast PowerVR2, demoscene rasters, and mathematical optics." />
+  <meta name="theme-color" content="#070c16" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070c16;
+      --surface: rgba(13, 21, 36, 0.78);
+      --line: rgba(124, 183, 255, 0.22);
+      --ink: #e8effa;
+      --muted: #8ea3c2;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --amber: #fb923c;
+      --emerald: #34d399;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--mono);
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .chrome-top {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .chrome-top > * { pointer-events: auto; }
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover, .nav-links a.here { color: var(--cyan); }
+    .nav-sep { color: rgba(142, 163, 194, 0.35); }
+
+    .mode-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px;
+    }
+    .mode-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+    }
+
+    .masthead {
+      position: fixed;
+      left: 26px;
+      bottom: 24px;
+      z-index: 10;
+      max-width: min(560px, calc(100vw - 52px));
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin: 0 0 6px;
+    }
+    .masthead h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.04;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+    .masthead p {
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.45;
+      color: #c5d4ea;
+      margin: 0 0 12px;
+    }
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+      border-top: 1px solid rgba(124, 183, 255, 0.16);
+      padding-top: 10px;
+    }
+    .tel-chip {
+      background: rgba(8, 15, 28, 0.72);
+      border: 1px solid rgba(124, 183, 255, 0.2);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tel-chip strong { color: var(--emerald); font-weight: 500; }
+
+    .controls-card {
+      position: fixed;
+      right: 26px;
+      bottom: 24px;
+      z-index: 10;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 240px;
+    }
+    .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .ctrl-row input[type="range"] { width: 112px; accent-color: var(--cyan); }
+    @media (max-width: 860px) {
+      .controls-card { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive Three.js Creative Computing Field"></canvas>
+
+  <header class="chrome-top">
+    <nav class="nav-links" aria-label="Archive Navigation">
+      <a href="/">Archive</a>
+      <span class="nav-sep">·</span>
+      <a href="/world">World Atlas</a>
+      <span class="nav-sep">·</span>
+      <a href="/renaissance" class="here">◈ Renaissance Study</a>
+    </nav>
+    <div class="mode-bar" role="group" aria-label="Visual Computing Environment">
+      <button class="mode-btn active" data-mode="pvr2" type="button">PVR2 HARMONIC</button>
+      <button class="mode-btn" data-mode="copper" type="button">DEMOSCENE COPPER</button>
+      <button class="mode-btn" data-mode="quantum" type="button">QUANTUM CAUSTICS</button>
+      <button class="mode-btn" data-mode="still" type="button">STILL ARCHIVE</button>
+    </div>
+  </header>
+
+  <section class="masthead">
+    <p class="eyebrow">SEGA DREAMCAST PVR2 · DEMOSCENE · MODERN WEBGL COMPUTING</p>
+    <h1>Computation as Living Material.</h1>
+    <p>Real-time harmonic topology, perspective raster grids, and orbital manifolds modulated directly by WebGL frame-cadence telemetry and pointer kinetics.</p>
+    <div class="telemetry-strip">
+      <span class="tel-chip">GPU: <strong id="telGpu">WebGL2</strong></span>
+      <span class="tel-chip">CADENCE: <strong id="telFps">-- FPS</strong></span>
+      <span class="tel-chip">FRAME: <strong id="telMs">-- ms</strong></span>
+      <span class="tel-chip">KINETIC: <strong id="telKin">0.00</strong></span>
+    </div>
+  </section>
+
+  <aside class="controls-card" aria-label="Harmonic Parameters">
+    <div class="ctrl-row">
+      <span>Harmonic Order</span>
+      <input id="rngHarmonic" type="range" min="1" max="5" step="1" value="3" />
+    </div>
+    <div class="ctrl-row">
+      <span>Orbital Velocity</span>
+      <input id="rngSpeed" type="range" min="0.1" max="2.2" step="0.1" value="1.0" />
+    </div>
+    <div class="ctrl-row">
+      <span>Phosphor Grid</span>
+      <input id="chkGrid" type="checkbox" checked />
+    </div>
+  </aside>
+
+  <script>
+    import * as THREE from "three";
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x070c16, 1);
+
+    // Honest WebGL hardware GPU identification
+    try {
+      const gl = renderer.getContext();
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      if (dbg) {
+        const raw = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "WebGL2");
+        const clean = raw.replace(/^ANGLE \([^,]+,\s*/, "").replace(/ Direct3D11.*$/, "").slice(0, 34);
+        document.getElementById("telGpu").textContent = clean;
+      }
+    } catch {}
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070c16, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 2.2, 8.6);
+    camera.lookAt(0, 0.2, 0);
+
+    // 1. Dreamcast PowerVR2 Perspective Wireframe Horizon Grid
+    const gridHelper = new THREE.GridHelper(48, 40, 0x38bdf8, 0x1a3152);
+    gridHelper.position.y = -2.4;
+    scene.add(gridHelper);
+
+    // 2. Central Harmonic Geodesic Crystal + Wireframe Shell
+    const icoGeo = new THREE.IcosahedronGeometry(1.75, 2);
+    const basePos = icoGeo.attributes.position.array.slice();
+    const crystalMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.52 });
+    const crystal = new THREE.Mesh(icoGeo, crystalMat);
+    crystal.position.y = 0.55;
+    scene.add(crystal);
+
+    const coreMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.72, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.78 })
+    );
+    coreMesh.position.y = 0.55;
+    scene.add(coreMesh);
+
+    // 3. Hopf / Dreamcast Orbital Filament Rings
+    const ringGroup = new THREE.Group();
+    ringGroup.position.y = 0.55;
+    const ringColors = [0x38bdf8, 0xa78bfa, 0x34d399, 0xfb923c];
+    for (let i = 0; i < 4; i++) {
+      const torus = new THREE.Mesh(
+        new THREE.TorusGeometry(2.55 + i * 0.42, 0.014, 8, 96),
+        new THREE.MeshBasicMaterial({ color: ringColors[i], transparent: true, opacity: 0.48 })
+      );
+      torus.rotation.x = Math.PI * 0.35 + i * 0.38;
+      torus.rotation.y = i * 0.55;
+      ringGroup.add(torus);
+    }
+    scene.add(ringGroup);
+
+    // 4. Procedural Particle / Strange-Attractor Cloud (2,400 points)
+    const count = 2400;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(count * 3);
+    const pCol = new Float32Array(count * 3);
+    const cA = new THREE.Color(0x38bdf8), cB = new THREE.Color(0xa78bfa), cC = new THREE.Color(0xfb923c);
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const th = t * Math.PI * 28;
+      const r = 1.6 + Math.sin(t * Math.PI * 6) * 2.8 + (i % 7) * 0.25;
+      pPos[i * 3] = Math.cos(th) * r;
+      pPos[i * 3 + 1] = Math.sin(t * Math.PI * 10) * 1.9 + 0.55;
+      pPos[i * 3 + 2] = Math.sin(th) * r;
+      const col = i % 3 === 0 ? cA : (i % 3 === 1 ? cB : cC);
+      pCol[i * 3] = col.r; pCol[i * 3 + 1] = col.g; pCol[i * 3 + 2] = col.b;
+    }
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
+    const cloud = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.78 })
+    );
+    scene.add(cloud);
+
+    // Interactive state & reduced-motion support
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let mode = prefersReduced ? "still" : "pvr2";
+    let harmonicOrder = 3;
+    let speedMul = 1.0;
+    let ptrX = 0, ptrY = 0, kinetic = 0;
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      if (btn.dataset.mode === mode) btn.classList.add("active");
+      else btn.classList.remove("active");
+      btn.addEventListener("click", () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b === btn));
+        if (mode === "copper") { crystalMat.color.setHex(0xf472b6); }
+        else if (mode === "quantum") { crystalMat.color.setHex(0x34d399); }
+        else { crystalMat.color.setHex(0x38bdf8); }
+      });
+    });
+
+    document.getElementById("rngHarmonic").addEventListener("input", e => { harmonicOrder = Number(e.target.value); });
+    document.getElementById("rngSpeed").addEventListener("input", e => { speedMul = Number(e.target.value); });
+    document.getElementById("chkGrid").addEventListener("change", e => { gridHelper.visible = e.target.checked; });
+
+    window.addEventListener("pointermove", e => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+      kinetic = Math.min(2.5, kinetic + Math.hypot(nx - ptrX, ny - ptrY) * 2.2);
+      ptrX = nx; ptrY = ny;
+    });
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let last = performance.now();
+    let elapsed = 0;
+    let fpsAcc = 0, fpsFrames = 0;
+    const elFps = document.getElementById("telFps");
+    const elMs = document.getElementById("telMs");
+    const elKin = document.getElementById("telKin");
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - last) * 0.001);
+      last = now;
+      fpsAcc += dt; fpsFrames++;
+      if (fpsAcc >= 0.45) {
+        const fps = Math.round(fpsFrames / fpsAcc);
+        elFps.textContent = `${fps} FPS`;
+        elMs.textContent = `${(dt * 1000).toFixed(1)} ms`;
+        elKin.textContent = kinetic.toFixed(2);
+        fpsAcc = 0; fpsFrames = 0;
+      }
+
+      kinetic *= 0.94;
+      const activeDt = mode === "still" ? 0 : dt * speedMul * (1 + kinetic * 0.45);
+      elapsed += activeDt;
+
+      // Deform harmonic crystal vertices mathematically
+      const posAttr = icoGeo.attributes.position;
+      const amp = mode === "copper" ? 0.24 : (mode === "quantum" ? 0.30 : 0.14);
+      for (let i = 0; i < posAttr.count; i++) {
+        const bx = basePos[i * 3], by = basePos[i * 3 + 1], bz = basePos[i * 3 + 2];
+        const wave = Math.sin(bx * harmonicOrder + elapsed * 1.6) * Math.cos(by * harmonicOrder - elapsed * 1.2) * Math.sin(bz * harmonicOrder + elapsed);
+        const s = 1 + wave * amp * (1 + kinetic * 0.35);
+        posAttr.setXYZ(i, bx * s, by * s, bz * s);
+      }
+      posAttr.needsUpdate = true;
+
+      crystal.rotation.y = elapsed * 0.36 + ptrX * 0.55;
+      crystal.rotation.x = elapsed * 0.21 + ptrY * 0.35;
+      coreMesh.rotation.y = -elapsed * 0.72;
+      coreMesh.rotation.z = elapsed * 0.48;
+
+      ringGroup.children.forEach((rg, idx) => {
+        rg.rotation.z = elapsed * (0.28 + idx * 0.11) * (idx % 2 === 0 ? 1 : -1);
+        rg.rotation.x = Math.PI * 0.35 + idx * 0.38 + Math.sin(elapsed * 0.5 + idx) * 0.18;
+      });
+
+      cloud.rotation.y = elapsed * (mode === "quantum" ? 0.32 : 0.12);
+      gridHelper.position.z = (elapsed * 1.6) % 1.2;
+
+      camera.position.x += (ptrX * 1.35 - camera.position.x) * 0.04;
+      camera.position.y += (2.2 + ptrY * 0.75 - camera.position.y) * 0.04;
+      camera.lookAt(0, 0.35, 0);
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

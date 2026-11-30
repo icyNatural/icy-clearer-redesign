@@ -1,9 +1,10 @@
 ---
+import { visibleRoom } from '../lib/public-field.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import raw from '../data/media/natural.json?raw';
 const author = import.meta.env.DEV && import.meta.env.MODE === 'author';
-const items = JSON.parse(author ? readFileSync(resolve(process.cwd(), 'src/data/media/natural.json'), 'utf8') : raw);
+const items = visibleRoom(JSON.parse(author ? readFileSync(resolve(process.cwd(), 'src/data/media/natural.json'), 'utf8') : raw), 'natural', author);
 ---
 <script is:inline type="application/json" id="natural-object-state" set:html={JSON.stringify(items.filter((item: any) => item.kind === 'native' && (author || !item.visibility || item.visibility === 'public'))).replace(/</g, '\\u003c')} />
 <script>

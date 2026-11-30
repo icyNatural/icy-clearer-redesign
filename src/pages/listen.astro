@@ -1,0 +1,63 @@
+---
+// ICY Listening — every piece can be heard. An environment over the shared ICY Field. Vertical, sound-first, an instrument.
+import { loadField, safeJson, fmtHour, kindWord, hourWord, formWord } from '../lib/field';
+import '../styles/listen.css';
+import '../styles/field-viewer.css';
+const data = loadField();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ICY — Listening</title>
+  <meta name="description" content="Every piece can be heard: photographs read as music, writing as rhythm, recorded sound as itself. Nothing plays until you touch it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Recursive:wght,CASL,MONO@300..700,0..1,0..1&display=swap" rel="stylesheet" />
+  {data.author && <meta name="robots" content="noindex" />}
+</head>
+<body class="ls">
+  <header class="ls-top">
+    <a class="ls-mark" href="/listen.html">ICY <span>listening</span></a>
+    <nav aria-label="Other ways in">
+      <a href="/horizon.html">horizon</a><a href="/constellation.html">constellation</a><a href="/field-index.html">list</a><a href="/experiments.html">all ways</a>
+      {data.author && <a href="/horizon-studio.html">studio</a>}
+    </nav>
+  </header>
+  <section class="ls-intro">
+    <p><b>Every piece can be heard.</b> Photographs are read as music: each column of colour becomes a note, hue becomes pitch, light becomes loudness. Writing becomes rhythm. Recorded sounds play as themselves. Nothing plays until you touch it.</p>
+    <p class="ls-how">Tap a piece to hear it · drag across pieces to strum · or play the whole column.</p>
+  </section>
+  <div class="ls-controls">
+    <div class="ls-tuning" role="radiogroup" aria-label="Arrange by">
+      <span aria-hidden="true">arrange by</span>
+      <button type="button" role="radio" data-order="colour" aria-checked="true">colour</button>
+      <button type="button" role="radio" data-order="doing" aria-checked="false">doing</button>
+      <button type="button" role="radio" data-order="years" aria-checked="false">years</button>
+    </div>
+    <button type="button" class="ls-play" aria-pressed="false">▶ play the column</button>
+  </div>
+  <ol class="ls-rows" aria-label="Pieces, playable">
+    {data.entries.map((e: any) => (
+      <li class={`ls-row kind-${e.kind}${e.visibility !== 'public' ? ' is-draft' : ''}`} data-id={e.id}>
+        <button type="button" class="ls-hit" aria-label={`Play ${e.title}${e.kind === 'sound' ? ' (recorded sound)' : e.media ? ' (heard as colour)' : ' (heard as rhythm)'}`}>
+          {e.media ? <img src={e.media.thumb} alt="" loading="lazy" decoding="async" style={`view-transition-name: item-${e.id}`} /> : <span class="ls-g" style={`view-transition-name: item-${e.id}`}>{e.glyph ?? (e.kind === 'note' ? '❝' : '·')}</span>}
+          <span class="ls-score" aria-hidden="true">{e.media ? <canvas width={e.media.cols} height={e.media.rows}></canvas> : <span class="ls-words">{(e.words ?? e.title).split(/\s+/).slice(0, 16).map((w: string) => <i style={`flex:${Math.min(w.length, 9)}`}></i>)}</span>}<span class="ls-head"></span></span>
+          <span class="ls-meta">
+            <span class="ls-title">{e.title}</span>
+            <span class="ls-sub">{e.kind === 'sound' ? 'recorded sound' : e.media ? 'heard as colour' : 'heard as rhythm'} · {(e.live && e.live.form !== 'writing' ? formWord[e.live.form] : kindWord[e.kind]) ?? e.kind}{e.anchor === 'recorded' ? ` · ${hourWord(e.hourSource)} ${fmtHour(e.hour)}` : e.shoreHour == null ? ' · untimed' : ` · ${hourWord(e.hourSource)}`}{e.visibility !== 'public' ? ` · ${e.visibility}` : ''}</span>
+          </span>
+        </button>
+        <button type="button" class="ls-look" aria-label={`Look closer at ${e.title}`}>look ›</button>
+      </li>
+    ))}
+  </ol>
+  <p class="ls-foot">Sonification is an interpretation, not a recording: the same photograph always plays the same phrase, and similar light sounds alike. Recorded sounds in this local preview are private unless you publish them.</p>
+  <script type="application/json" id="ls-data" set:html={safeJson(data)}></script>
+  <script>
+    import { startListening } from '../scripts/listen';
+    startListening();
+  </script>
+</body>
+</html>

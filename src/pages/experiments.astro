@@ -1,0 +1,64 @@
+---
+// Compare the ways in. Each preview is drawn from the same pieces' colour grids, arranged as that environment arranges them.
+import { loadField, safeJson } from '../lib/field';
+const data = loadField();
+const sample = data.entries.filter((e: any) => e.media).map((e: any) => ({ id: e.id, hour: e.hour ?? 12, ideas: e.ideas ?? [], domains: e.domains, contact: e.media.contact, cols: e.media.cols, rows: e.media.rows }));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ICY — Ways in</title>
+  <meta name="description" content="Three ways into the same photographs, writing, sound and creations: by time of day, by connection, by sound." />
+  {data.author && <meta name="robots" content="noindex" />}
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Recursive:wght,CASL,MONO@300..700,0..1,0..1&display=swap" rel="stylesheet" />
+  <style is:global>
+    :root { --bg: #f2ede4; --ink: #1b2420; --soft: #5b645d; --line: #d8d0c2; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bg: #111417; --ink: #ebe5d9; --soft: #a59f93; --line: #2a3035; } }
+    :root[data-theme='dark'] { --bg: #111417; --ink: #ebe5d9; --soft: #a59f93; --line: #2a3035; }
+    * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Recursive', ui-monospace, monospace; }
+    main { max-width: 74rem; margin: 0 auto; padding: 28px 16px 64px; }
+    h1 { font: 400 clamp(2rem, 5vw, 3.2rem)/1.05 'Cormorant Garamond', Georgia, serif; margin: 0 0 .5rem; }
+    .lead { font: 1.15rem/1.5 'Cormorant Garamond', Georgia, serif; max-width: 44rem; color: var(--soft); }
+    .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 22px; margin-top: 28px; }
+    .way { display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; color: inherit; text-decoration: none; border-top: 1px solid var(--ink); padding-top: 14px; }
+    .way canvas { width: 100%; aspect-ratio: 4 / 3; background: #0f1318; border-radius: 6px; display: block; }
+    .way h2 { font: 400 1.7rem 'Cormorant Garamond', Georgia, serif; margin: 0; } .way p { margin: 0; font-size: .82rem; line-height: 1.55; color: var(--soft); }
+    .way b { color: var(--ink); font-weight: 500; } .go { font-size: .82rem; } .way:hover h2, .way:focus-visible h2 { text-decoration: underline; text-underline-offset: .2em; }
+    .way:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+    .also { margin-top: 36px; font-size: .82rem; color: var(--soft); line-height: 1.7; } .also a { color: inherit; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Ways in</h1>
+  <p class="lead">The same {data.entries.length} pieces — photographs, clips, writing, sound, rooms and instruments — met three different ways. None of them is the final shape; each shows something the others hide. Move between them from any piece: “see it in …”.</p>
+  <div class="ways">
+    <a class="way" href="/horizon.html"><canvas data-way="horizon" width="640" height="480" aria-hidden="true"></canvas><h2>Horizon</h2><p><b>By time of day.</b> One shore assembled from many days; the light follows the hour; a dial moves from contact to label. Best for photographs and observation.</p><span class="go">enter →</span></a>
+    <a class="way" href="/constellation.html"><canvas data-way="constellation" width="640" height="480" aria-hidden="true"></canvas><h2>Constellation</h2><p><b>By connection.</b> Pieces gather around the thoughts they touch; turn the lens to regroup them by what was being done, by year, or by the hour. Only recorded connections are drawn.</p><span class="go">enter →</span></a>
+    <a class="way" href="/listen.html"><canvas data-way="listen" width="640" height="480" aria-hidden="true"></canvas><h2>Listening</h2><p><b>By sound.</b> Every piece can be heard: photographs read as music, writing as rhythm, recorded sound as itself. Drag across to strum. Nothing plays until you touch it.</p><span class="go">enter →</span></a>
+  </div>
+  <p class="also">Also: <a href="/field-index.html">everything as a plain list</a> · <a href="/">the current home page</a> · existing rooms: <a href="/clear.html">ICY CLEAR</a>, <a href="/generative-reality.html">Generative Reality</a>, <a href="/becoming.html">Becoming</a>, <a href="/moments.html">Moments</a>, <a href="/natural.html">Natural</a>, <a href="/world.html">App World</a>, <a href="/worlds.html">Two Worlds</a>, <a href="/games.html">Games</a>, <a href="/basketball.html">Basketball</a>, <a href="/music.html">Music</a>, <a href="/creations.html">Creations</a>, <a href="/natural-time.html">Natural Time</a>.</p>
+</main>
+<script type="application/json" id="xp" set:html={safeJson(sample)}></script>
+<script>
+  // Draw the same colour grids three ways. Static (no animation), so it is calm and cheap.
+  const S = JSON.parse(document.getElementById('xp')!.textContent!) as { id: string; hour: number; ideas: string[]; domains: string[]; contact: string; cols: number; rows: number }[];
+  const grid = (ctx: CanvasRenderingContext2D, e: typeof S[0], x: number, y: number, w: number, h: number) => { const cw = w / e.cols, ch = h / e.rows; for (let r = 0; r < e.rows; r++) for (let c = 0; c < e.cols; c++) { ctx.fillStyle = '#' + e.contact.slice((r * e.cols + c) * 6, (r * e.cols + c) * 6 + 6); ctx.fillRect(x + c * cw, y + r * ch, cw + .5, ch + .5); } };
+  const H = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967295; };
+  for (const c of document.querySelectorAll<HTMLCanvasElement>('canvas[data-way]')) {
+    const ctx = c.getContext('2d')!; const W = c.width, Hh = c.height; const way = c.dataset.way;
+    if (way === 'horizon') { const g = ctx.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#5a6c8e'); g.addColorStop(.62, '#f0b083'); g.addColorStop(.621, '#8c7f78'); g.addColorStop(1, '#2b2a2d'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh);
+      const sorted = [...S].sort((a, b) => a.hour - b.hour); let x = 12; for (const e of sorted.slice(0, 12)) { const h = 86, w = h * e.cols / e.rows; grid(ctx, e, x, Hh * .62 - h, w, h); ctx.globalAlpha = .3; grid(ctx, e, x, Hh * .62 + 4, w, h * .6); ctx.globalAlpha = 1; x += w + 10; if (x > W) break; } ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(0, Hh * .62, W, 1); }
+    else if (way === 'constellation') { ctx.fillStyle = '#121822'; ctx.fillRect(0, 0, W, Hh); const ids = [...new Set(S.flatMap(e => e.ideas))]; const R = Hh * .36, cx = W / 2, cy = Hh / 2;
+      const at = new Map(ids.map((id, i) => [id, { x: cx + Math.cos(i / ids.length * 6.283 - 1.57) * R, y: cy + Math.sin(i / ids.length * 6.283 - 1.57) * R }]));
+      for (const e of S) { const ps = e.ideas.map(i => at.get(i)!); const p = ps.length ? { x: ps.reduce((a, q) => a + q.x, 0) / ps.length * .75 + cx * .25 + (H(e.id) - .5) * 30, y: ps.reduce((a, q) => a + q.y, 0) / ps.length * .75 + cy * .25 + (H(e.id + 'y') - .5) * 30 } : { x: cx + (H(e.id) - .5) * W * .8, y: Hh - 30 };
+        ctx.strokeStyle = 'rgba(235,229,217,.15)'; for (const q of ps) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } grid(ctx, e, p.x - 16, p.y - 16, 32, 32); }
+      ctx.fillStyle = 'rgba(235,229,217,.6)'; for (const [, q] of at) { ctx.beginPath(); ctx.arc(q.x, q.y, 2.5, 0, 6.283); ctx.fill(); } }
+    else { ctx.fillStyle = '#efe9df'; ctx.fillRect(0, 0, W, Hh); const L = (e: typeof S[0]) => { let s = 0; for (let i = 0; i < e.contact.length; i += 6) { const v = parseInt(e.contact.slice(i, i + 6), 16); s += ((v >> 16) + (v >> 8 & 255) + (v & 255)) / 3; } return s / (e.contact.length / 6); };
+      const sorted = [...S].sort((a, b) => L(a) - L(b)); const rh = (Hh - 20) / Math.min(sorted.length, 12); sorted.slice(0, 12).forEach((e, i) => { const y = 10 + i * rh; grid(ctx, e, 14, y + 3, rh - 6, rh - 6); grid(ctx, { ...e, rows: 1, contact: Array.from({ length: e.cols }, (_, c) => e.contact.slice(((e.rows >> 1) * e.cols + c) * 6, ((e.rows >> 1) * e.cols + c) * 6 + 6)).join('') }, 14 + rh + 8, y + rh * .35, W - rh - 40, rh * .3); }); }
+  }
+</script>
+</body>
+</html>

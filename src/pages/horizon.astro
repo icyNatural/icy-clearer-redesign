@@ -1,0 +1,150 @@
+---
+// ICY Horizon — one shore, a day without beginning or end, four resolutions. One of several environments over the shared ICY Field (src/lib/field.ts).
+// Production builds include only entries with visibility "public". In author mode drafts are shown, marked, and the studio link appears.
+// Time (2026-11-30): the sky is environmental time; pieces sit at their *recorded* time (or the light they show, or Chad's own placement);
+// untimed pieces float rather than being forced onto an hour. No clock numbers are shown except in Structure and in a piece's details.
+import { loadField, safeJson, fmtHour as fmt, kindWord, hourWord, formWord, accessWord } from '../lib/field';
+import '../styles/horizon.css';
+
+const data = loadField();
+const { entries, places, author: authorMode } = data;
+const word = (e: any) => (e.live && e.live.form !== 'writing' ? formWord[e.live.form] : kindWord[e.kind]) ?? e.kind;
+const living = (e: any) => e.live && e.live.form !== 'writing';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ICY — Horizon</title>
+  <meta name="description" content="One shore, one turning day, four resolutions. Photographs, play, living instruments and thoughts by Chad — ICY NATURAL and ICY CLEARER." />
+  <meta name="theme-color" content="#cfd6da" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..800,0..1,0..1,0..1&display=swap" rel="stylesheet" />
+  {authorMode && <meta name="robots" content="noindex" />}
+</head>
+<body class="hz" data-focus="contact">
+  <script is:inline>
+    // Restore the visitor's chosen resolution before the first paint (no Contact flash for returning visitors).
+    try { var f = sessionStorage.getItem('hz-focus'); if (sessionStorage.getItem('hz-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.dataset.focus = /^(contact|detail|structure|label)$/.test(f) ? f : 'detail'; } catch (e) {}
+  </script>
+  <a class="hz-skip" href="#hz-items">Skip to the shore</a>
+  <a class="hz-skip" href="/field-index.html">Skip to a plain list of everything</a>
+  <div class="hz-sky" aria-hidden="true"><div class="hz-stars"></div><div class="hz-sun"></div><div class="hz-water"></div></div>
+
+  <header class="hz-mark">
+    <a href="/horizon.html" class="hz-word" aria-label="ICY — Horizon">
+      <span class="hz-icy">ICY</span>
+      <span class="hz-shift" aria-hidden="true"><span class="hz-natural">NATURAL</span><span class="hz-clearer">CLEARER</span></span>
+    </a>
+    <span class="hz-sig">— Chad</span>
+  </header>
+
+  <nav class="hz-top" aria-label="Shore">
+    <div class="hz-cycle" role="slider" tabindex="0" aria-label="The light along the shore" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12" aria-valuetext="" title="Drag around the circle to travel through the day">
+      <svg viewBox="-20 -20 40 40" aria-hidden="true"><circle class="hz-cy-ring" r="15" /><path class="hz-cy-day" d="" /><circle class="hz-cy-you" r="2.2" cx="0" cy="-15" /><circle class="hz-cy-sun" r="3.6" cx="0" cy="-15" /></svg>
+      <span class="hz-cy-word">—</span>
+    </div>
+    <button type="button" class="hz-now" data-hz-now title="Go to the light outside your window now">now</button>
+    <button type="button" class="hz-drift" data-hz-drift aria-pressed="false" title="Let the day pass slowly by itself"><span class="hz-long">let it </span>pass</button>
+    <button type="button" class="hz-skymode" data-hz-sky aria-pressed="false" title="Sky colours: as the photographs were taken, or as today">sky: as photographed</button>
+    <button type="button" data-hz-else aria-haspopup="dialog">elsewhere</button>
+    <a href="/field-index.html">list</a>
+    <a href="/experiments.html" class="hz-ways">other ways in</a>
+    <details class="hz-more">
+      <summary aria-label="More shore options">more</summary>
+      <div class="hz-more-panel"></div>
+    </details>
+    {authorMode && <a href="/horizon-studio.html" class="hz-studio-link">studio</a>}
+  </nav>
+
+  <button type="button" class="hz-edge hz-edge-prev" data-hz-step="-1" aria-label="Back through the day">‹</button>
+  <button type="button" class="hz-edge hz-edge-next" data-hz-step="1" aria-label="On through the day">›</button>
+
+  <main class="hz-shore" id="hz-shore" tabindex="-1" aria-label="The shore: a day without beginning or end, assembled from many days. Things sit at the time they were recorded; untimed things float.">
+    <div class="hz-track">
+      <div class="hz-line" aria-hidden="true"></div>
+      <div class="hz-ruler" aria-hidden="true"></div>
+      <svg class="hz-threads" aria-hidden="true"></svg>
+      <ul class="hz-ideas" aria-label="Thoughts in the sky">
+        {data.ideas.map((i: any) => (
+          <li class="hz-idea" data-idea={i.id} data-status={i.status}>
+            {i.href ? <a href={i.href}>{i.words}</a> : <span tabindex="0">{i.words}</span>}
+            {i.status === 'forming' && <em>forming</em>}
+          </li>
+        ))}
+      </ul>
+      <ol class="hz-items" id="hz-items" aria-label="Things on the shore">
+        {entries.map((e: any) => (
+          <li class={`hz-item kind-${e.kind}${e.media ? ' has-frame' : ''}${e.shoreHour == null ? ' is-afloat' : ''}${living(e) ? ` is-living access-${e.live.access}` : ''}${e.featured ? ' is-featured' : ''}${e.visibility !== 'public' ? ' is-draft' : ''}${e.status === 'forming' ? ' is-forming' : ''}`} data-id={e.id}>
+            <a href={`#/at/${e.id}`} class="hz-hit" aria-label={`${e.title} — ${word(e)}${living(e) ? `, ${accessWord[e.live.access]}` : ''}${e.anchor === 'recorded' ? `, ${hourWord(e.hourSource)} at ${fmt(e.hour)}` : e.shoreHour == null ? ', untimed' : `, ${hourWord(e.hourSource)}`}`}>
+              {e.media ? (
+                <span class="hz-frame" style={`view-transition-name: item-${e.id}`}>
+                  <canvas class="hz-contact" width={e.media.cols} height={e.media.rows} aria-hidden="true"></canvas>
+                  <img class="hz-img" src={e.media.thumb} alt="" loading="lazy" decoding="async" width={e.media.w} height={e.media.h} />
+                  {living(e) ? <span class={`hz-badge hz-live-badge access-${e.live.access}`}>{e.live.access === 'public' ? '● live' : e.live.access === 'this-computer' ? '● on this computer' : e.live.access === 'not-online' ? '○ not online' : '◌ documented'}</span>
+                   : (e.kind === 'video' || e.kind === 'clip' || e.kind === 'sound') && <span class="hz-badge">{e.kind === 'clip' ? '▶ clip' : e.kind === 'sound' ? '♪ sound' : '▶ moving'}</span>}
+                </span>
+              ) : (
+                <span class="hz-marker"><span class="hz-glyph">{e.glyph ?? (e.kind === 'note' ? '❝' : '·')}</span><span class="hz-stem"></span></span>
+              )}
+              <span class="hz-label">
+                <span class="hz-meta">{word(e)}{living(e) ? ` · ${accessWord[e.live.access]}` : ''}{e.shoreHour == null ? ' · untimed' : e.anchor !== 'recorded' ? ` · ${hourWord(e.hourSource)}` : ''}{e.visibility !== 'public' ? ` · ${e.visibility}` : ''}{e.anchor === 'recorded' && <span class="hz-when"> · {fmt(e.hour)}</span>}</span>
+                <span class="hz-title">{e.title}</span>
+                {e.words && <span class="hz-words">{e.words}</span>}
+              </span>
+            </a>
+            {e.media && e.shoreHour != null && <img class="hz-refl" src={e.media.thumb} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+            {e.media && e.shoreHour == null && <span class="hz-ripple" aria-hidden="true"></span>}
+          </li>
+        ))}
+      </ol>
+      <div class="hz-open" aria-hidden="true"><span>Become, slowly.</span></div>
+    </div>
+  </main>
+
+  <dialog class="hz-else" id="hz-elsewhere" aria-labelledby="hz-else-title">
+    <section class="hz-elsewhere">
+      <h2 id="hz-else-title">Elsewhere</h2>
+      <p>The same person, carried by other currents. Things begin here; these places pass some of them on.</p>
+      <ul>
+        {places.map((p: any) => (
+          <li>
+            {p.url ? <a href={p.url} rel="me noopener" target="_blank"><span class="hz-pf">{p.platform}</span> <span class="hz-handle">{p.handle}</span></a>
+                   : <span><span class="hz-pf">{p.platform}</span> <span class="hz-handle">{p.handle}</span></span>}
+            <span class="hz-carries">{p.carries}</span>
+          </li>
+        ))}
+      </ul>
+      <form method="dialog"><button class="hz-else-close">back to the shore</button></form>
+    </section>
+  </dialog>
+
+  <div class="hz-focus" role="radiogroup" aria-label="Resolution (keys 1–4)">
+    <span class="hz-focus-name" aria-hidden="true">seeing</span>
+    <button type="button" role="radio" data-focus="contact" aria-checked="true">Contact</button>
+    <button type="button" role="radio" data-focus="detail" aria-checked="false">Detail</button>
+    <button type="button" role="radio" data-focus="structure" aria-checked="false">Structure</button>
+    <button type="button" role="radio" data-focus="label" aria-checked="false">Label</button>
+  </div>
+  <p class="hz-hint" aria-live="polite"></p>
+
+  <dialog class="hz-viewer" aria-label="Looking closer">
+    <div class="hz-stage"></div>
+    <div class="hz-info"></div>
+    <div class="hz-vbar">
+      <button type="button" data-v="prev" aria-label="Previous">←</button>
+      <button type="button" data-v="close" aria-label="Back to the shore">shore</button>
+      <button type="button" data-v="next" aria-label="Next">→</button>
+    </div>
+  </dialog>
+
+  <noscript><style>.hz-items{display:flex;gap:2rem;overflow-x:auto;position:static}.hz-ideas,.hz-threads,.hz-focus,.hz-edge,.hz-cycle,.hz-drift{display:none}dialog.hz-else{display:block;position:static}</style></noscript>
+  <script type="application/json" id="hz-data" set:html={safeJson(data)}></script>
+  <script>
+    import { startHorizon } from '../scripts/horizon';
+    startHorizon();
+  </script>
+</body>
+</html>

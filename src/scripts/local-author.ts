@@ -90,9 +90,10 @@ export function start() {
       <label>ERA <select data-field="era">${['childhood','school','early','hoop era','music era','current','undated'].map(era => `<option>${era}</option>`).join('')}</select></label>
       <label>APPROXIMATE DATE <input data-field="temporal" maxlength="200" placeholder="Summer 2019, around age 12…" /></label>
       <label>EXACT DATE (optional) <input data-field="date" type="date" /></label>
-      <label>VISIBILITY <select data-field="visibility"><option>public</option><option>hidden</option><option>draft</option></select></label>
       <label><input data-field="featured" type="checkbox" /> FEATURED</label>`);
   }
+  panel.querySelector('.author-selection')!.insertAdjacentHTML('beforeend',
+    '<label>VISIBILITY <select data-field="visibility"><option>public</option><option>draft</option><option>private</option><option>hidden</option></select></label>');
   function checkpoint() {
     const snapshot = JSON.stringify(items);
     if (snapshot === history[historyIndex]) return;
@@ -179,8 +180,10 @@ export function start() {
     }
     else { item = { id: mediaId(), desktop: { x:10,y:10,width:35,height:30 }, mobile: { x:5,y:8,width:85,height:23 }, z:3,shape:'rectangle' }; items.push(item); el = document.createElement('figure'); el.className = 'room-piece'; el.dataset.authorId = item.id; canvas.append(el); }
     Object.assign(item, media);
+    if (media.kind === 'image' || media.kind === 'video' || media.kind === 'youtube') item.visibility = media.visibility ?? 'draft';
+    else if (isNew) item.visibility ??= item.kind === 'placeholder' ? 'hidden' : 'draft';
     if (naturalField && isNew) {
-      item.signals ??= ['NOW']; item.visibility ??= item.kind === 'placeholder' ? 'hidden' : 'public';
+      item.signals ??= ['NOW'];
       item.playOrder = Math.min(10000, Math.max(0, ...items.filter(i => i !== item && isNaturalArtifact(i)).map(i => i.playOrder || 0)) + 1);
     }
     if (naturalField) {
@@ -272,6 +275,7 @@ export function start() {
     if (previous) { const oldItem = items.find(i => i.id === previous.dataset.authorId); if (oldItem) apply(oldItem, previous); }
     selected = el; selected.classList.add('author-selected'); selected.tabIndex = 0;
     const item = ensure(el); apply(item, el);
+    panel.querySelector<HTMLSelectElement>('[data-field="visibility"]')!.value = item.visibility || 'public';
     if (naturalField) {
       panel.querySelector<HTMLInputElement>('[data-field="playOrder"]')!.value = String(item.playOrder ?? 1000);
     }
@@ -380,7 +384,13 @@ export function start() {
       apply(item, selected); mark(); return;
     }
     if (!field || field === 'source') return;
-    if (naturalField && ['signals','tags','era','temporal','date','visibility','featured'].includes(field)) {
+    if (field === 'visibility') {
+      item.visibility = input.value;
+      mark();
+      checkpoint();
+      return;
+    }
+    if (naturalField && ['signals','tags','era','temporal','date','featured'].includes(field)) {
       if (field === 'signals') item.signals = [...new Set(input.value.split(',').map(value => value.trim().toUpperCase()).filter(Boolean))];
       else if (field === 'tags') item.tags = [...new Set(input.value.split(',').map(value => value.trim()).filter(Boolean))];
       else item[field] = field === 'featured' ? input.checked : input.value;

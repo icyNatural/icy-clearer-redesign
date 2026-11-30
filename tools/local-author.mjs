@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
-import { networkInterfaces } from 'node:os';
+import sharp from 'sharp';
+import { cleanAsset } from './public-assets.mjs';
 import { resolveSource, safeHttp, safeLocal, cleanText } from './media-sources.mjs';
 const homeTextStyles = ['handle','archive','title','signature','intro-heading','intro-body','sky-note','ideas','portal-note','interest-heading'];
 
@@ -35,7 +36,7 @@ export function validate(items, maximum = 100) {
       if (typeof item.temporal !== 'string' || item.temporal.length > 200) throw new Error('Keep approximate dates under 200 characters.');
       item.temporal = cleanText(item.temporal, 200);
     }
-    if (item.visibility !== undefined && !['public','hidden','draft'].includes(item.visibility)) throw new Error('Invalid visibility.');
+    if (item.visibility !== undefined && !['public','hidden','draft','private'].includes(item.visibility)) throw new Error('Invalid visibility.');
     if (item.curated !== undefined && typeof item.curated !== 'boolean') throw new Error('Invalid curation flag.');
     if (item.deleted === true) continue;
     if (item.playOrder !== undefined && !bounded(item.playOrder, 0, 10000)) throw new Error('Invalid prominence.');
@@ -102,7 +103,7 @@ export function validate(items, maximum = 100) {
   }
   return items.map(item => {
     if (item.deleted === true) return { id: item.id, deleted: true };
-    if (item.kind === 'native') return { id: item.id, kind: 'native', nativeId: item.nativeId, nativeText: item.nativeText, desktop: item.desktop, mobile: item.mobile, z: item.z };
+    if (item.kind === 'native') return { id: item.id, kind: 'native', nativeId: item.nativeId, nativeText: item.nativeText, desktop: item.desktop, mobile: item.mobile, z: item.z, visibility: item.visibility };
     const result = Object.fromEntries(Object.entries(item).filter(([key]) => ['id','src','source','provider','videoId','metadata','overrides','kind','desktop','mobile','shape','objectPosition','rotation','z','label','href','group','deleted','fit','text','textSize','font','color','align','sceneStyle','parts','previewImages','featured','date','note','displaySrc','pixelWidth','pixelHeight'].includes(key)));
     if (result.note !== undefined) result.note = cleanText(result.note, 5000);
     if (item.playOrder !== undefined) result.playOrder = item.playOrder;
@@ -123,13 +124,10 @@ export function localAuthor() {
     configureServer(server) {
       if (!enabled) return;
       const root = server.config.root;
-      const hosts = new Set(['localhost', '127.0.0.1', '[::1]', ...Object.values(networkInterfaces()).flat().filter(Boolean).map(n => n.address)]);
       server.middlewares.use(async (req, res, next) => {
         if (!req.url?.startsWith('/__author/')) return next();
         const send = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); };
         try {
-          const host = new URL(`http://${req.headers.host}`).hostname;
-          if (!hosts.has(host)) return send(403, { error: 'Local hosts only.' });
           if (req.method !== 'POST' || req.headers['x-icy-author'] !== '1' || req.headers.origin !== `http://${req.headers.host}` || !req.headers['content-type']?.startsWith('application/json')) return send(403, { error: 'Same-origin editor requests only.' });
           let bytes = 0; const chunks = [];
           for await (const chunk of req) { bytes += chunk.length; if (bytes > limit) throw new Error('Request too large (32 MB maximum).'); chunks.push(chunk); }
@@ -146,22 +144,31 @@ export function localAuthor() {
             const valid = ext === 'png' ? signature.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) : ['jpg','jpeg'].includes(ext) ? signature[0] === 255 && signature[1] === 216 : ext === 'gif' ? signature.toString().startsWith('GIF8') : ext === 'webp' ? signature.toString().startsWith('RIFF') && signature.toString().includes('WEBP') : ext === 'mp4' ? signature.subarray(4,8).toString() === 'ftyp' : signature.subarray(0,4).equals(Buffer.from([26,69,223,163]));
             if (!valid) throw new Error('File contents do not match the extension.');
             const name = `${createHash('sha256').update(data).digest('hex').slice(0,20)}.${ext}`;
-            const folder = resolve(root, 'public/media', body.room); await mkdir(folder, { recursive: true });
-            await writeFile(join(folder, name), data);
-            if (body.room === 'moments') {
-              // Sharp is already installed by Astro. Keep the untouched original;
-              // use an oriented, high-quality display copy for the photo stream.
-              try {
-                const { default: sharp } = await import('sharp');
-                const previewName = `${name}.display.webp`;
-                const info = await sharp(data, { limitInputPixels: 100000000 }).rotate().resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true}).webp({quality:90}).toFile(join(folder, previewName));
-                return send(200, {src:`/media/moments/${name}`,kind:'image',displaySrc:`/media/moments/${previewName}`,pixelWidth:info.width,pixelHeight:info.height,metadata:{aspect:info.width/info.height}});
-              } catch {
-                // Never discard an original when thumbnail decoding fails.
-                return send(200, {src:`/media/moments/${name}`,kind:'image'});
+            const originals = resolve(root, '.icy-private/originals', body.room);
+            const folder = resolve(root, 'public/media', body.room);
+            await mkdir(originals, { recursive: true });
+            await mkdir(folder, { recursive: true });
+            const original = join(originals, name);
+            await writeFile(original, data, { flag: 'wx' }).catch(error => {
+              if (error.code !== 'EEXIST') throw error;
+            });
+            const previewName = body.room === 'moments' ? name + '.display.webp' : name;
+            const temp = join(folder, randomUUID() + '.' + previewName.split('.').at(-1));
+            try {
+              if (body.room === 'moments') {
+                const info = await sharp(data, { limitInputPixels: 100_000_000 }).rotate()
+                  .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+                  .webp({ quality: 90 }).toFile(temp);
+                await rename(temp, join(folder, previewName));
+                const src = '/media/moments/' + previewName;
+                return send(200, { src, kind: 'image', displaySrc: src, visibility: 'draft',
+                  pixelWidth: info.width, pixelHeight: info.height, metadata: { aspect: info.width / info.height } });
               }
-            }
-            return send(200, { src: `/media/${body.room}/${name}`, kind: ['mp4','webm'].includes(ext) ? 'video' : 'image' });
+              await cleanAsset(original, temp);
+              await rename(temp, join(folder, previewName));
+              return send(200, { src: '/media/' + body.room + '/' + name,
+                kind: ['mp4','webm'].includes(ext) ? 'video' : 'image', visibility: 'draft' });
+            } finally { await rm(temp, { force: true }); }
           }
           if (req.url === '/__author/save') {
             if (busy) return send(409, { error: 'A save is already in progress. Try again.' });

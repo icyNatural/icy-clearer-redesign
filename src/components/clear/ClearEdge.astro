@@ -1,13 +1,15 @@
 ---
-import moments from "../../data/media/moments.json";
+import momentsSource from "../../data/media/moments.json";
+import { publicMoments } from "../../lib/public-field.mjs";
+const moments = publicMoments(momentsSource);
 const photo =
   moments.find(
     (item: any) =>
-      !item.deleted && item.src === "/media/moments/4724dc7bb129d9e2ea22.jpg",
+      !item.deleted && item.displaySrc === "/media/moments/4724dc7bb129d9e2ea22.jpg.display.webp",
   ) || moments.find((item: any) => !item.deleted && item.kind === "image");
 const source = photo?.displaySrc || photo?.src;
 const description =
-  photo?.src === "/media/moments/4724dc7bb129d9e2ea22.jpg"
+  photo?.displaySrc === "/media/moments/4724dc7bb129d9e2ea22.jpg.display.webp"
     ? "Trees and vegetation beside water, with reflected forms beneath the shore. A real photograph from Moments."
     : photo?.overrides?.alt ||
       photo?.alt ||

@@ -43,6 +43,19 @@ for (const key of Object.keys(env)) {
   if (agentMarkers.some(marker => (typeof marker === 'string' ? key === marker : marker.test(key)))) delete env[key];
 }
 
+delete env.ICY_AUTHOR_SESSION;
+const author = args[0] === 'dev' && (args.some((arg, index) => arg === '--mode' && args[index + 1] === 'author') || args.includes('--mode=author'));
+if (author) {
+  const hosts = args.flatMap((arg, index) => arg === '--host' ? [args[index + 1]] : arg.startsWith('--host=') ? [arg.slice(7)] : []);
+  if (hosts.some(host => host !== '127.0.0.1')) {
+    console.error('Studio can only bind to 127.0.0.1. Use the public phone preview for Tailscale.');
+    process.exit(1);
+  }
+  env.ICY_AUTHOR_SESSION = '1';
+  if (!hosts.length) args.push('--host', '127.0.0.1');
+  if (!args.some(arg => arg === '--port' || arg.startsWith('--port='))) args.push('--port', '4321');
+}
+
 // `astro dev --force` is documented to replace a server that is already
 // listening, so retire the previous one before starting in the foreground.
 if (args[0] === 'dev' && args.includes('--force') && existsSync(resolve(root, '.astro', 'dev.json'))) {
