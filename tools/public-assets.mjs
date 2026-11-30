@@ -8,6 +8,7 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
+import ffmpegPath from 'ffmpeg-static';
 import { publicMoments, visibleRoom } from '../src/lib/public-field.mjs';
 
 const run = promisify(execFile);
@@ -36,6 +37,7 @@ export async function cleanAsset(input, output) {
     return;
   }
   if (motion.has(ext)) {
+    if (!ffmpegPath) throw new Error('FFmpeg is unavailable for this build platform; media sanitization cannot proceed.');
     const common = ['-nostdin', '-hide_banner', '-loglevel', 'error', '-i', input,
       '-map_metadata', '-1', '-map_metadata:s', '-1', '-map_chapters', '-1'];
     const formats = ext === '.m4a'
@@ -44,7 +46,7 @@ export async function cleanAsset(input, output) {
         ? ['-map', '0:V:0', '-map', '0:a:0?', '-c:v', 'libvpx-vp9', '-crf', '26', '-b:v', '0', '-c:a', 'libopus']
         : ['-map', '0:V:0', '-map', '0:a:0?', '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast',
             '-bsf:v', 'filter_units=remove_types=6', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'];
-    await run('ffmpeg', [...common, ...formats, output], { timeout: 180_000 });
+    await run(ffmpegPath, [...common, ...formats, output], { timeout: 180_000 });
     return;
   }
   await copyFile(input, output);
