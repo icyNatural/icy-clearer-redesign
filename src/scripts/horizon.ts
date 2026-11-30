@@ -69,7 +69,7 @@ function phases(rise: number, set: number): [number, string][] {
 export function startHorizon() {
   const data = JSON.parse($('#hz-data').textContent || '{}') as { ideas: Idea[]; entries: Entry[]; places: unknown[]; author: boolean; environment: { lightingDay?: number } };
   const body = document.body, shore = $('.hz-shore'), track = $('.hz-track'), ruler = $('.hz-ruler');
-  const svg = $<SVGSVGElement>('.hz-threads'), hint = $('.hz-hint');
+  const svg = $<SVGSVGElement>('.hz-threads'), hint = $('.hz-hint'), chrome = $('.hz-chrome');
   const all = data.entries;
   const ideas = new Map(data.ideas.map(i => [i.id, i]));
   const itemsBox = $('.hz-items'), ideasBox = $('.hz-ideas');
@@ -137,8 +137,9 @@ export function startHorizon() {
   const order = [...all].sort((a, b) => want.get(a.id)! - want.get(b.id)! || a.id.localeCompare(b.id));
 
   // ── layout ──────────────────────────────────────
-  let H = 0, vw = 0, vh = 0, P = 1, pad = 0, anchors: [number, number][] = [];
-  const pos = new Map<string, { x: number; y: number; w: number; h: number }>();
+  let H = 0, sceneTop = 0, vw = 0, vh = 0, P = 1, pad = 0, anchors: [number, number][] = [];
+  type Box = { x: number; y: number; w: number; h: number };
+  const pos = new Map<string, Box>();
   const uToX = (u: number) => {
     for (let i = 1; i < anchors.length; i++) if (u <= anchors[i][0]) { const [u0, x0] = anchors[i - 1], [u1, x1] = anchors[i]; return x0 + (x1 - x0) * ((u - u0) / (u1 - u0 || 1)); }
     return anchors[anchors.length - 1][1];
@@ -154,32 +155,47 @@ export function startHorizon() {
   function layout() {
     vw = innerWidth; vh = innerHeight;
     const portrait = vh > vw, short = vh < 500;
+    sceneTop = Math.ceil(chrome.getBoundingClientRect().bottom) + 12;
     H = Math.round(vh * (portrait ? .55 : short ? .66 : .6));
     body.style.setProperty('--horizon', H + 'px');
     const base = portrait ? clamp(vh * .21, 130, 240) : clamp(vh * (short ? .4 : .3), 110, 340);
     const gap = portrait ? 30 : 46, perHour = Math.max(vw * .16, 110);
+    const available = Math.max(28, H - sceneTop);
     pad = perHour * .6;
+    const sizes = order.map(e => {
+      const afloat = e.shoreHour == null;
+      if (!e.media) return { w: 36, h: vh * (portrait ? .2 : .18) + hash(e.id) * vh * .05, lift: 0 };
+      const ar = e.aspect || e.media.w / e.media.h;
+      const lift = Math.min(available * .24, Math.round(hash(e.id) * 3) * vh * .03 + (afloat ? vh * .05 : 0));
+      const h = Math.min(available - lift, base * (e.featured ? 1.22 : 1) * (ar > 1.4 ? .82 : 1) * (afloat ? .86 : 1), vw * .78 / ar);
+      return { w: h * ar, h, lift };
+    });
+    const labelWidths = sizes.map(({ w, h, lift }, i) => {
+      const width = Math.max(w, Math.min(240, vw * .72));
+      const el = itemEls.get(order[i].id)![0];
+      el.style.cssText = `--w:${w}px;--h:${h}px;--label-w:${width}px;--gap:${lift * 2}px`;
+      return width;
+    });
+    const labelHeights = order.map(e => $('.hz-label', itemEls.get(e.id)![0]).offsetHeight);
     let prevRight = -Infinity; const placed: [number, number][] = [];
-    for (const e of order) {
-      const u = want.get(e.id)!;
-      let w: number, h: number, y: number, lift = 0;
-      const float = e.shoreHour == null;
-      if (e.media) {
-        const ar = e.aspect || e.media.w / e.media.h; h = base * (e.featured ? 1.22 : 1) * (ar > 1.4 ? .82 : 1) * (float ? .86 : 1); w = Math.min(h * ar, vw * .78);
-        if (w === vw * .78) h = w / ar;
-        lift = Math.round(hash(e.id) * 3) * vh * .03 + (float ? vh * .05 : 0); y = H - h - lift;
-      } else { w = 36; h = vh * (portrait ? .2 : .18) + hash(e.id) * vh * .05; y = H - h; }
-      const x = Math.max(prevRight + gap, pad + u * perHour);
-      prevRight = x + Math.max(w, e.media ? 190 : 230);
-      pos.set(e.id, { x, y, w, h }); placed.push([u, x + w / 2]);
+    for (const [i, e] of order.entries()) {
+      const { w, lift } = sizes[i];
+      const h = e.media ? sizes[i].h : Math.min(sizes[i].h, Math.max(24, available - labelHeights[i] - 8));
+      const y = H - h - lift;
+      const x = Math.max(prevRight + gap, pad + want.get(e.id)! * perHour);
+      prevRight = x + labelWidths[i];
+      pos.set(e.id, { x, y, w, h }); placed.push([want.get(e.id)!, x + w / 2]);
     }
     P = Math.max(24 * perHour, (isFinite(prevRight) ? prevRight : 0) + gap * 2 - pad);
     anchors = [[0, pad], ...placed, [24, pad + P]];
     for (let i = 1; i < anchors.length; i++) if (anchors[i][1] < anchors[i - 1][1]) anchors[i][1] = anchors[i - 1][1]; // monotonic
     track.style.width = (pad + 2 * P + 2) + 'px';
-    for (const [id, els] of itemEls) { const p = pos.get(id); if (!p) continue; els.forEach((el, k) => el.style.cssText = `--x:${p.x + k * P}px;--y:${p.y}px;--w:${p.w}px;--h:${p.h}px;--gap:${Math.max(0, H - p.y - p.h) * 2}px`); }
+    for (const [i, e] of order.entries()) {
+      const p = pos.get(e.id)!;
+      itemEls.get(e.id)!.forEach((el, k) => el.style.cssText = `--x:${p.x + k * P}px;--y:${p.y}px;--w:${p.w}px;--h:${p.h}px;--label-w:${labelWidths[i]}px;--gap:${sizes[i].lift * 2}px`);
+    }
     // "Become, slowly." rests in the widest open water of each turn
-    let gx = pad, gw = 0, last = pad; for (const e of order) { const p = pos.get(e.id)!; if (p.x - last > gw) { gw = p.x - last; gx = last; } last = p.x + Math.max(p.w, 190); }
+    let gx = pad, gw = 0, last = pad; for (const [i, e] of order.entries()) { const p = pos.get(e.id)!; if (p.x - last > gw) { gw = p.x - last; gx = last; } last = p.x + labelWidths[i]; }
     if (pad + P - last > gw) { gw = pad + P - last; gx = last; }
     [openEl, openEcho].forEach((el, k) => { el.style.left = (gx + 40 + k * P) + 'px'; el.style.width = Math.max(0, gw - 80) + 'px'; el.hidden = gw < 260; });
     // ruler: words of light (and, only in Structure, the clock)
@@ -189,32 +205,49 @@ export function startHorizon() {
       for (let hr = 0; hr < 24; hr++) { const t = document.createElement('span'); t.className = 'hz-tick'; t.style.left = (hourToX(hr) + k * P) + 'px'; if (hr % 3 === 0) t.textContent = fmt(hr); else t.classList.add('minor'); ruler.append(t); }
       const n = document.createElement('span'); n.className = 'hz-tick now'; n.dataset.now = String(k); ruler.append(n);
     }
+    for (const selector of ['.hz-phase', '.hz-tick:not(.now):not(.minor)']) {
+      const ticks = $$<HTMLElement>(selector, ruler).map(el => ({ el, x: parseFloat(el.style.left), w: el.offsetWidth }));
+      let right = -Infinity;
+      for (const { el, x, w } of ticks.sort((a, b) => a.x - b.x)) {
+        el.hidden = x < right;
+        if (!el.hidden) right = x + w + 10;
+      }
+    }
     placeIdeas();
     drawThreads();
     updateNow();
   }
 
   function placeIdeas() {
-    const boxes: { x: number; y: number; w: number; h: number }[] = [];
-    for (const [, p] of pos) for (const k of [0, 1]) boxes.push({ x: p.x + k * P - 8, y: p.y - (p.w < 40 ? 64 : 8), w: Math.max(p.w, p.w < 40 ? 240 : 0) + 16, h: p.h + 16 });
-    const top = 64, bottom = H - 34, step = 30;
+    const boxes: Box[] = [];
+    for (const [id, p] of pos) {
+      const el = itemEls.get(id)![0], label = $('.hz-label', el);
+      const top = p.y + Math.min(0, label.offsetTop);
+      const bottom = p.y + Math.max(p.h, label.offsetTop + label.offsetHeight);
+      for (const k of [0, 1]) boxes.push({ x: p.x + k * P - 12, y: top - 8, w: Math.max(p.w, label.offsetWidth) + 24, h: bottom - top + 16 });
+    }
+    const ideaSizes = new Map(data.ideas.map(idea => {
+      const [el] = ideaEls.get(idea.id)!;
+      return [idea.id, { w: el.offsetWidth, h: el.offsetHeight }];
+    }));
+    const top = sceneTop, bottom = H - 16, step = 24;
     for (const idea of data.ideas) {
       const els = ideaEls.get(idea.id)!;
       const linked = order.filter(e => e.ideas?.includes(idea.id)).map(e => pos.get(e.id)!).filter(Boolean);
       const med = linked.length ? linked[Math.floor((linked.length - 1) / 2)] : null;
       const cx = med ? med.x + med.w / 2 : pad + hash(idea.id) * P;
-      const w = Math.min(272, idea.words.length * 8.6), h = Math.ceil(idea.words.length * 8.6 / 272) * 26 + (idea.status === 'forming' ? 14 : 0);
+      const { w, h } = ideaSizes.get(idea.id)!;
       let best: { x: number; y: number } | null = null;
       for (const dx of [0, -120, 120, -240, 240, -360, 360]) {
         const x = cx - w / 2 + dx + (hash(idea.id + 'x') - .5) * 40;
         for (let y = top + Math.round(hash(idea.id) * 2) * step; y + h < bottom; y += step) {
-          const r = { x, y, w, h };
-          if (!boxes.some(b => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y)) { best = { x, y }; break; }
+          const r = { x: x - 16, y: y - 4, w: w + 20, h: h + 8 };
+          if (!boxes.some(b => [-P, 0, P].some(turn => r.x + turn < b.x + b.w && r.x + turn + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y))) { best = { x, y }; break; }
         }
         if (best) break;
       }
       const crowded = !best; if (!best) best = { x: cx - w / 2, y: top };
-      for (const k of [0, 1]) boxes.push({ x: best.x + k * P - 14, y: best.y - 6, w: w + 28, h: h + 12 });
+      if (!crowded) for (const k of [0, 1]) boxes.push({ x: best.x + k * P - 14, y: best.y - 6, w: w + 28, h: h + 12 });
       els.forEach((el, k) => { el.classList.toggle('crowded', crowded); el.style.cssText = `--x:${best!.x + k * P}px;--y:${best!.y}px`; el.dataset.ax = String(best!.x + k * P - 12); el.dataset.ay = String(best!.y + 10); });
     }
   }
@@ -250,8 +283,13 @@ export function startHorizon() {
     itemEls.forEach((els, k) => els.forEach(el => el.classList.toggle('dim', !live.has(k))));
     ideaEls.forEach((els, k) => els.forEach(el => el.classList.toggle('dim', !liveIdeas.has(k))));
   }
-  itemEls.forEach((els, id) => els.forEach(el => { const a = el.querySelector('a')!; for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => relate('entry', id)); for (const ev of ['pointerleave', 'blur']) a.addEventListener(ev, () => relate(null)); }));
-  ideaEls.forEach((els, id) => els.forEach(el => { for (const ev of ['pointerenter', 'focusin']) el.addEventListener(ev, () => relate('idea', id)); for (const ev of ['pointerleave', 'focusout']) el.addEventListener(ev, () => relate(null)); }));
+  function highlightOn(target: HTMLElement, kind: 'idea' | 'entry', id: string) {
+    target.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') relate(kind, id); });
+    target.addEventListener('focusin', e => { if ((e.target as HTMLElement).matches(':focus-visible')) relate(kind, id); });
+    for (const event of ['pointerleave', 'focusout']) target.addEventListener(event, () => relate(null));
+  }
+  itemEls.forEach((els, id) => els.forEach(el => highlightOn($('a', el), 'entry', id)));
+  ideaEls.forEach((els, id) => els.forEach(el => highlightOn(el, 'idea', id)));
 
   // ── sky from the light at the centre of view ─────
   let raf = 0, viewHour = 12;
@@ -264,8 +302,16 @@ export function startHorizon() {
     const a = keys[i - 1], b = keys[i], t = clamp((hr - a[0]) / (b[0] - a[0] || 1), 0, 1);
     const [st, sl, wt, wl] = [1, 2, 3, 4].map(k => mix(a[k] as RGB, b[k] as RGB, t));
     for (const s of skyLayers) { s.setProperty('--sky-top', css(st)); s.setProperty('--sky-low', css(sl)); s.setProperty('--water-top', css(wt)); s.setProperty('--water-low', css(wl)); }
-    const dark = lum(mix(st, sl, .55)) < .42;
-    if (dark !== wasDark) { wasDark = dark; const s = body.style; s.setProperty('--sky-low', css(sl)); s.setProperty('--ink', dark ? '#eee8dc' : '#18231f'); s.setProperty('--ink-soft', dark ? 'rgba(238,232,220,.66)' : 'rgba(24,35,31,.62)'); s.setProperty('--line', dark ? 'rgba(238,232,220,.32)' : 'rgba(24,35,31,.32)'); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', css(st)); }
+    const dark = lum(st) < .38 || lum(mix(st, sl, .55)) < .42;
+    body.style.setProperty('--sky-low', css(dark ? mix(sl, [11, 15, 29], .74) : mix(sl, [247, 242, 230], .72)));
+    if (dark !== wasDark) {
+      wasDark = dark;
+      body.toggleAttribute('data-dark', dark);
+      body.style.setProperty('--ink', dark ? '#fff5e6' : '#18231f');
+      body.style.setProperty('--ink-soft', dark ? '#eee7dd' : '#303a35');
+      body.style.setProperty('--line', dark ? 'rgba(255,245,230,.42)' : 'rgba(24,35,31,.35)');
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', css(st));
     const elev = Math.sin(Math.PI * (hr - rise) / (set - rise)), sk = skyLayers[0];
     sk.setProperty('--sun-y', (H - elev * H * .72) + 'px'); sk.setProperty('--sun-x', (reduced ? 74 : 74 - (cx % vw) / vw * 4) + 'vw');
     sk.setProperty('--sun-a', String(clamp(elev * 4 + .3, 0, 1)));
@@ -367,7 +413,7 @@ export function startHorizon() {
   setInterval(updateNow, 30000);
 
   // Keep the same controls and state when the toolbar folds on narrow screens.
-  const compact = matchMedia('(max-width: 640px)');
+  const compact = matchMedia('(max-width: 1020px)');
   const more = $<HTMLDetailsElement>('.hz-more');
   const morePanel = $('.hz-more-panel', more);
   const skyControl = $('[data-hz-sky]');
@@ -408,12 +454,14 @@ export function startHorizon() {
   let focusChosen = false;
   function setFocus(f: Focus, announce = true) {
     if (announce) focusChosen = true;
+    const changed = body.dataset.focus !== f;
     body.dataset.focus = f;
     $$('.hz-focus button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.focus === f)));
     if (announce) say(focusWords[f], 3800);
     store.set('hz-focus', f);
     if (viewer.open) renderViewer();
-    cull();
+    if (changed) relayout();
+    else cull();
   }
   document.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLElement>('.hz-focus button'); if (b) setFocus(b.dataset.focus as Focus); });
   document.addEventListener('keydown', e => {
@@ -587,8 +635,20 @@ export function startHorizon() {
     say(skyMode === 'today' ? 'Sky follows today\'s sunrise and sunset (an approximation, not an astronomical simulation).' : 'Sky follows the days the photographs were taken.', 5000); });
 
   // ── start ─────────────────────────────────────────
+  function relayout() {
+    const h = viewHour;
+    layout();
+    goHour(h, false);
+    sky();
+  }
   let resizeT = 0, startX = 0;
-  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = window.setTimeout(() => { const h = viewHour; layout(); goHour(h, false); sky(); }, 120); });
+  const watchChrome = new ResizeObserver(() => {
+    clearTimeout(resizeT);
+    resizeT = window.setTimeout(relayout, 120);
+  });
+  watchChrome.observe(chrome);
+  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = window.setTimeout(relayout, 120); });
+  document.fonts.ready.then(relayout);
   layout();
   const deep = location.hash.match(/^#\/at\/(.+)$/);
   if (location.hash === '#hz-elsewhere') { goHour(nowHour(), false); elseDlg.showModal(); } else if (!deep) goHour(nowHour(), false);
