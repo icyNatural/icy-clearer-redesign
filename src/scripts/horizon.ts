@@ -66,6 +66,29 @@ function phases(rise: number, set: number): [number, string][] {
     [rise + 3.2, 'high light'], [set - 3.2, 'late light'], [set - .8, 'low sun'], [set - .1, 'sunset'], [set + .6, 'dusk'], [set + 1.7, 'night']];
 }
 
+// stars: a fixed, seeded sky (the same sky for everyone), a band of faint ones, and a few that breathe
+function paintStars() {
+  const field = document.querySelector<HTMLCanvasElement>('.hz-starfield'), twinkle = document.querySelector<HTMLCanvasElement>('.hz-twinkle'), water = document.querySelector<HTMLCanvasElement>('.hz-starwater');
+  if (!field || !twinkle) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), w = Math.ceil(innerWidth * 1.2), h = Math.ceil(innerHeight * .84);
+  let seed = 20261130; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
+  const prep = (c: HTMLCanvasElement) => { c.width = w * dpr; c.height = h * dpr; const x = c.getContext('2d')!; x.scale(dpr, dpr); return x; };
+  const a = prep(field), b = prep(twinkle);
+  const tints = ['255,255,255', '255,240,220', '220,230,255', '255,225,200'];
+  const dot = (x: CanvasRenderingContext2D, px: number, py: number, r: number, al: number, t: string) => { x.fillStyle = `rgba(${t},${al})`; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill(); };
+  // the band: a soft diagonal haze, thick with faint stars
+  a.save(); a.translate(w / 2, h / 2); a.rotate(-.5);
+  const g = a.createLinearGradient(0, -h * .16, 0, h * .16); g.addColorStop(0, 'rgba(200,210,255,0)'); g.addColorStop(.5, 'rgba(200,210,255,.06)'); g.addColorStop(1, 'rgba(200,210,255,0)');
+  a.fillStyle = g; a.fillRect(-w, -h * .16, w * 2, h * .32); a.restore();
+  const n = Math.round(w * h / 2600);
+  for (let i = 0; i < n; i++) { const px = rnd() * w, py = rnd() * h, big = rnd(); dot(a, px, py, big > .985 ? 1.3 : big > .9 ? .85 : .5, .25 + rnd() * .7, tints[Math.floor(rnd() * 4)]); }
+  for (let i = 0; i < n * .6; i++) { const t = rnd() * 2 - 1, px = w / 2 + t * w * .9 * Math.cos(.5) + (rnd() - .5) * h * .16, py = h / 2 - t * w * .9 * Math.sin(.5) + (rnd() - .5) * h * .16; dot(a, px, py, .4, .12 + rnd() * .3, tints[2]); }
+  for (let i = 0; i < 22; i++) { const px = rnd() * w, py = rnd() * h * .8; dot(b, px, py, 1.1 + rnd() * .7, .9, tints[Math.floor(rnd() * 4)]); const halo = b.createRadialGradient(px, py, 0, px, py, 5); halo.addColorStop(0, 'rgba(255,255,255,.35)'); halo.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = halo; b.fillRect(px - 5, py - 5, 10, 10); }
+  if (water) { // the sky, faintly, in the water near the horizon (flipped)
+    water.width = w * dpr; water.height = h * dpr; const c = water.getContext('2d')!; c.setTransform(1, 0, 0, -1, 0, h * dpr); c.drawImage(field, 0, 0); c.drawImage(twinkle, 0, 0);
+  }
+}
+
 export function startHorizon() {
   const data = JSON.parse($('#hz-data').textContent || '{}') as { ideas: Idea[]; entries: Entry[]; places: unknown[]; author: boolean; environment: { lightingDay?: number } };
   const body = document.body, shore = $('.hz-shore'), track = $('.hz-track'), ruler = $('.hz-ruler');
@@ -171,7 +194,7 @@ export function startHorizon() {
       return { w: h * ar, h, lift };
     });
     const labelWidths = sizes.map(({ w, h, lift }, i) => {
-      const width = Math.max(w, Math.min(240, vw * .72));
+      const width = order[i].kind === 'note' ? Math.min(300, vw * .78) : Math.max(w, Math.min(240, vw * .72));
       const el = itemEls.get(order[i].id)![0];
       el.style.cssText = `--w:${w}px;--h:${h}px;--label-w:${width}px;--gap:${lift * 2}px`;
       return width;
@@ -293,7 +316,11 @@ export function startHorizon() {
 
   // ── sky from the light at the centre of view ─────
   let raf = 0, viewHour = 12;
+  paintStars(); let starW = innerWidth, starH = innerHeight;
+  addEventListener('resize', () => { if (Math.abs(innerWidth - starW) > 80 || Math.abs(innerHeight - starH) > 160) { starW = innerWidth; starH = innerHeight; paintStars(); } });
   const skyLayers = [$<HTMLElement>('.hz-sky').style, ...$$<HTMLElement>('.hz-focus').map(e => e.style)]; let wasDark: boolean | null = null;
+  const last = new Map<string, string>();
+  const put = (st: CSSStyleDeclaration, k: string, v: string) => { const key = (st === body.style ? 'b' : 's') + k; if (last.get(key) !== v) { last.set(key, v); st.setProperty(k, v); } };
   function sky() {
     raf = 0;
     const cx = shore.scrollLeft + vw / 2;
@@ -316,6 +343,23 @@ export function startHorizon() {
     sk.setProperty('--sun-y', (H - elev * H * .72) + 'px'); sk.setProperty('--sun-x', (reduced ? 74 : 74 - (cx % vw) / vw * 4) + 'vw');
     sk.setProperty('--sun-a', String(clamp(elev * 4 + .3, 0, 1)));
     sk.setProperty('--stars', String(clamp(-elev * 3, 0, .85)));
+    // the night's own light: the moon crosses while the sun is away (position follows the share of night already passed)
+    const night = 24 - (set - rise), nt = wrap24(hr - set) / night, moonUp = nt > 0 && nt < 1;
+    const moonA = moonUp ? clamp(Math.sin(Math.PI * nt) * 3 - .25, 0, .95) : 0;
+    const moonX = 18 + nt * 64, sunX = reduced ? 74 : 74 - (cx % vw) / vw * 4;
+    put(sk, '--moon-x', moonX.toFixed(1) + 'vw'); put(sk, '--moon-y', (H - Math.sin(Math.PI * clamp(nt, 0, 1)) * H * .62).toFixed(0) + 'px'); put(sk, '--moon-a', moonA.toFixed(2));
+    // low light lies on the water as a path and makes the horizon glow; the moon lays a fainter, colder path
+    const low = elev > -.42 ? clamp(1 - Math.abs(elev + .06) * 2.4, 0, 1) : 0; // through sunset into the afterglow
+    const sunGlade = elev > 0 ? clamp(elev * 9, 0, 1) * (.32 + .68 * clamp(1 - elev * 1.5, 0, 1)) : 0;
+    const moonGlade = moonA * .55;
+    const bySun = sunGlade >= moonGlade;
+    put(sk, '--glade', Math.max(sunGlade, moonGlade).toFixed(2)); put(sk, '--glade-x', (bySun ? sunX : moonX).toFixed(1) + 'vw');
+    put(sk, '--glade-c', bySun ? css(mix(mix(sl, [255, 236, 200], .45), [255, 170, 90], low * .6)).slice(4, -1) : '214,222,245');
+    put(sk, '--glow', (low * .9).toFixed(2));
+    if (!reduced) put(sk, '--star-turn', (wrap24(hr - set) * 1.6).toFixed(1) + 'deg');
+    // and the same light on the pictures: warm when the sun is low, blue at night, nothing at high light
+    const stars = clamp(-elev * 3, 0, 1);
+    put(body.style, '--tint', low > .02 ? `rgba(255,${Math.round(150 + 40 * elev)},90,${(low * .13).toFixed(3)})` : stars > .02 ? `rgba(18,28,70,${(stars * .2).toFixed(3)})` : 'transparent');
     drawCycle(hr);
     cull();
   }
@@ -528,6 +572,13 @@ export function startHorizon() {
       const d = document.createElement('div'); d.className = 'hz-soundstage hz-vimg';
       d.innerHTML = `${e.media ? `<img src="${e.media.src}" alt="Waveform of ${esc(e.title)}">` : ''}<audio controls preload="metadata" src="${e.audio}" aria-label="${esc(e.title)}"></audio>`;
       stage.append(d);
+    } else if (e.kind === 'note') {
+      // an archived post, quoted as it was written (wording, line breaks, date and source kept)
+      const d = document.createElement('figure'); d.className = 'hz-quotestage hz-vimg';
+      const day = e.captured ? new Date(e.captured).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const src = e.live?.url ?? e.elsewhere?.find(x => x.platform === 'x')?.url;
+      d.innerHTML = `<span class="g" aria-hidden="true">❝</span><blockquote>${esc(e.words ?? e.title)}</blockquote><figcaption>— Chad, on X${day ? ` · <time datetime="${esc(e.captured!.slice(0, 10))}">${day}</time>` : ''}</figcaption>${src ? `<a class="go" href="${esc(src)}" target="_blank" rel="noopener">read it where it was said ↗</a>` : ''}`;
+      stage.append(d);
     } else {
       const d = document.createElement('div'); d.className = 'hz-textstage hz-vimg';
       const go = e.kind === 'note' ? (e.live?.url ? `<a class="go" href="${esc(e.live.url)}" target="_blank" rel="noopener">read it where it was said ↗</a>` : '')
@@ -561,14 +612,14 @@ export function startHorizon() {
     const cross = `<div class="row"><span class="k">see it in</span><a class="chip" data-cross href="/constellation.html#/at/${encodeURIComponent(e.id)}">Constellation</a><a class="chip" data-cross href="/listen.html#/at/${encodeURIComponent(e.id)}">Listening</a><a class="chip" href="/field-index.html#${encodeURIComponent(e.id)}">List</a></div>`;
     const related = ordered().filter(o => o.id !== e.id && (o.ideas?.some(i => e.ideas?.includes(i)) || e.links?.includes(o.id))).slice(0, 6);
     if (f === 'contact') info.innerHTML = `<p class="row"><span class="k">contact</span>${living(e) ? 'a living thing — wake it to meet it' : 'colour and light, before naming'}</p>`;
-    else if (f === 'detail') info.innerHTML = `<p class="row"><span class="k">${esc(living(e) ? e.live!.form : e.kind)}</span>${esc(e.title)}</p>${living(e) && e.live!.verbs?.length ? `<p class="row"><span class="k">in it you can</span>${e.live!.verbs.map(v => `<span class="verb">${esc(v)}</span>`).join('')}</p>` : ''}`;
+    else if (f === 'detail') info.innerHTML = e.kind === 'note' ? `<p class="row"><span class="k">from the archive</span>an original post on X, kept in its own words</p>` : `<p class="row"><span class="k">${esc(living(e) ? e.live!.form : e.kind)}</span>${esc(e.title)}</p>${living(e) && e.live!.verbs?.length ? `<p class="row"><span class="k">in it you can</span>${e.live!.verbs.map(v => `<span class="verb">${esc(v)}</span>`).join('')}</p>` : ''}`;
     else if (f === 'structure') info.innerHTML = `
       ${timeRows(e)}${livingInfo(e)}
       ${e.signals?.length ? `<div class="row"><span class="k">signals</span>${e.signals.map(esc).join(' · ')}</div>` : ''}
       ${e.ideas?.length ? `<div class="row"><span class="k">touches</span>${e.ideas.map(i => ideas.get(i)).filter(Boolean).map(i => `<button class="chip" data-idea-go="${i!.id}">${esc(i!.words)}</button>`).join('')}</div>` : ''}
       ${related.length ? `<div class="row"><span class="k">near it</span>${related.map(r => `<button class="chip" data-open="${r.id}">${esc(r.title)}</button>`).join('')}</div>` : ''}
       ${e.elsewhere?.length ? `<div class="row"><span class="k">also on</span>${e.elsewhere.map(x => `<a class="chip" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.platform)}</a>`).join('')}</div>` : ''}${cross}`;
-    else info.innerHTML = `<h2>${esc(e.title)}</h2>${e.words ? `<p>${esc(e.words)}</p>` : ''}${e.experienced ? `<p class="row"><span class="k">for Chad</span>${esc(e.experienced)}</p>` : ''}${(e.ideas ?? []).map(i => ideas.get(i)).filter(Boolean).map(i => `<blockquote>${esc(i!.words)}</blockquote>`).join('')}${data.author && e.titleSource === 'placeholder' ? '<p class="row"><span class="k">studio</span>placeholder caption — replace it with your own words</p>' : ''}${cross}`;
+    else info.innerHTML = `${e.kind === 'note' ? '<p class="row"><span class="k">post</span>from the X archive</p>' : `<h2>${esc(e.title)}</h2>${e.words ? `<p>${esc(e.words)}</p>` : ''}`}${e.experienced ? `<p class="row"><span class="k">for Chad</span>${esc(e.experienced)}</p>` : ''}${(e.ideas ?? []).map(i => ideas.get(i)).filter(Boolean).map(i => `<blockquote>${esc(i!.words)}</blockquote>`).join('')}${data.author && e.titleSource === 'placeholder' ? '<p class="row"><span class="k">studio</span>placeholder caption — replace it with your own words</p>' : ''}${cross}`;
   }
   info.addEventListener('click', ev => {
     const t = ev.target as HTMLElement; const o = t.closest<HTMLElement>('[data-open]'); if (o) return open(o.dataset.open!, false);
