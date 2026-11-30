@@ -275,7 +275,7 @@ body:not(.hz-has-moved) .hz-edge-next::after { content: 'the day continues'; pos
 .hz-cy-day { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: .55; }
 .hz-cy-sun { fill: var(--ink); }
 .hz-cy-you { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .8; }
-.hz-cy-word { font-family: var(--serif); font-style: italic; font-size: .95rem; letter-spacing: .01em; min-width: 6.4em; white-space: nowrap; }
+.hz-cy-word { font-family: var(--serif); font-style: italic; font-size: .95rem; letter-spacing: .01em; min-width: 7em; white-space: nowrap; }
 .hz-drift[aria-pressed='true'] { background: var(--ink); color: var(--sky-low); }
 /* words of light along the waterline; the clock appears only in Structure */
 .hz-phase { position: absolute; top: 0; padding: 10px 0 0 6px; border-left: 1px solid var(--line); height: 7px; white-space: nowrap; font-family: var(--serif); font-style: italic; font-size: .82rem; color: var(--ink-soft); transition: opacity var(--t); }
@@ -310,7 +310,7 @@ body:not(.hz-has-moved) .hz-edge-next::after { content: 'the day continues'; pos
 .hz-else-close { font: inherit; font-size: .74rem; letter-spacing: .08em; margin-top: 1rem; color: inherit; background: none; border: 1px solid var(--line); border-radius: 99px; padding: .5rem .9rem; min-height: 40px; cursor: pointer; }
 .hz-open[hidden] { display: none; }
 @media (max-width: 640px) {
-  .hz-cy-word { min-width: 0; font-size: .85rem; }
+  .hz-cy-word { font-size: .85rem; }
   .hz-top .hz-drift { padding: .4rem .55rem; }
   .hz-top .hz-long { display: none; }
 }
@@ -398,3 +398,13 @@ astro-dev-toolbar { display: none !important; }
   .hz-edge { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
   body:not(.hz-has-moved) .hz-edge-next::after { display: none; }
 }
+
+/* Give the waterline scale and the photo captions their own rows. */
+.hz-tick:not(.now) { visibility: hidden; }
+[data-focus='structure'] .hz-tick:not(.now) { visibility: visible; }
+[data-focus='detail'] .has-frame .hz-label,
+[data-focus='structure'] .has-frame .hz-label {
+  padding-top: calc(var(--gap, 0px) * .5 + var(--caption-offset));
+}
+[data-focus='detail'] { --caption-offset: 1.8rem; }
+[data-focus='structure'] { --caption-offset: 2.6rem; }

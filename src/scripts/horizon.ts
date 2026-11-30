@@ -30,12 +30,21 @@ const living = (e: Entry) => !!e.live && e.live.form !== 'writing';
 
 // ── sun + sky ───────────────────────────────────────
 function sunTimes(date: Date, lightingDay?: number, lat = 33) {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const doy = lightingDay ?? Math.floor((+date - +start) / 864e5);
+  const year = date.getFullYear();
+  const doy = lightingDay ?? (Date.UTC(year, date.getMonth(), date.getDate()) - Date.UTC(year, 0, 0)) / 864e5;
   const decl = 23.44 * Math.sin((2 * Math.PI * (284 + doy)) / 365) * Math.PI / 180;
-  const ha = Math.acos(clamp(-Math.tan(lat * Math.PI / 180) * Math.tan(decl), -1, 1)) * 180 / Math.PI;
-  const len = (2 * ha) / 15, noon = 13.4; // local clock solar noon (daylight time)
-  return { rise: noon - len / 2, set: noon + len / 2 };
+  const latitude = lat * Math.PI / 180;
+  const solarHours = (altitude: number) => Math.acos(clamp(
+    (Math.sin(altitude * Math.PI / 180) - Math.sin(latitude) * Math.sin(decl)) /
+      (Math.cos(latitude) * Math.cos(decl)), -1, 1,
+  )) * 12 / Math.PI;
+  const noon = 13.4; // Horizon's reference solar noon
+  const day = solarHours(0), civil = solarHours(-6), nautical = solarHours(-12);
+  return {
+    rise: noon - day, set: noon + day,
+    firstLight: noon - civil, firstGlow: noon - nautical,
+    civilDusk: noon + civil, lastLight: noon + nautical,
+  };
 }
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -61,9 +70,12 @@ function skyKeys(rise: number, set: number) {
   return k.map(([h, ...c]) => [h, ...c.map(hex)] as [number, RGB, RGB, RGB, RGB]);
 }
 // words of light instead of clock numbers
-function phases(rise: number, set: number): [number, string][] {
-  return [[0, 'deep night'], [rise - 2.4, 'before dawn'], [rise - .9, 'first light'], [rise - .15, 'sunrise'], [rise + .8, 'morning light'],
-    [rise + 3.2, 'high light'], [set - 3.2, 'late light'], [set - .8, 'low sun'], [set - .1, 'sunset'], [set + .6, 'dusk'], [set + 1.7, 'night']];
+const horizonCrossing = .25; // Keep the crossing visible while moving the dial.
+function phases({ rise, set, firstLight, firstGlow, civilDusk, lastLight }: ReturnType<typeof sunTimes>): [number, string][] {
+  return [[0, 'night'], [firstGlow, 'before dawn'], [firstLight, 'first light'],
+    [rise, 'sunrise'], [rise + horizonCrossing, 'morning light'], [rise + 3.2, 'high light'],
+    [set - 3.2, 'late light'], [set - .8, 'low sun'], [set, 'sunset'],
+    [set + horizonCrossing, 'afterglow'], [civilDusk, 'dusk'], [lastLight, 'night']];
 }
 
 export function startHorizon() {
@@ -79,12 +91,30 @@ export function startHorizon() {
 
   // the shore's own days → sky
   let skyMode = (store.get('hz-sky') === 'today' ? 'today' : 'as-photographed') as 'today' | 'as-photographed';
-  let rise = 0, set = 0, keys: ReturnType<typeof skyKeys> = [], words: [number, string][] = [];
-  const setSky = () => { ({ rise, set } = sunTimes(new Date(), skyMode === 'today' ? undefined : data.environment.lightingDay)); keys = skyKeys(rise, set); words = phases(rise, set);
-    const b = document.querySelector<HTMLElement>('[data-hz-sky]'); if (b) { b.textContent = skyMode === 'today' ? 'sky: today' : 'sky: as photographed'; b.setAttribute('aria-pressed', String(skyMode === 'today')); } };
+  let solar: ReturnType<typeof sunTimes>, rise = 0, set = 0, keys: ReturnType<typeof skyKeys> = [], words: [number, string][] = [];
+  const skyControl = $('[data-hz-sky]');
+  function setSky() {
+    const today = skyMode === 'today';
+    solar = sunTimes(new Date(), today ? undefined : data.environment.lightingDay);
+    ({ rise, set } = solar);
+    keys = skyKeys(rise, set);
+    words = phases(solar);
+    skyControl.textContent = today ? 'sky: today' : 'sky: as photographed';
+    skyControl.setAttribute('aria-pressed', String(today));
+  }
   setSky();
   const phaseAt = (h: number) => { h = wrap24(h); let w = words[0][1]; for (const [s, n] of words) if (h >= s) w = n; return w; };
-  const lightHour = (e: Entry) => e.anchor === 'light' && e.light ? ({ sunrise: rise, sunset: set, dusk: set + .8, 'first light': rise - .6, 'high light': (rise + set) / 2 } as Record<string, number>)[e.light] ?? e.shoreHour! : e.shoreHour!;
+  function lightHour(e: Entry) {
+    if (e.anchor !== 'light' || !e.light) return e.shoreHour!;
+    const lightAnchors: Record<string, number> = {
+      sunrise: rise + horizonCrossing / 2,
+      sunset: set + horizonCrossing / 2,
+      dusk: (solar.civilDusk + solar.lastLight) / 2,
+      'first light': (solar.firstLight + rise) / 2,
+      'high light': (rise + set) / 2,
+    };
+    return lightAnchors[e.light] ?? e.shoreHour!;
+  }
 
   // paint contact grids (colour before naming)
   const paint = (c: HTMLCanvasElement, m: Media) => {
@@ -110,31 +140,34 @@ export function startHorizon() {
 
   // ── the turning day: where it begins on screen is only the quietest moment (the widest gap between recorded things) ──
   const anchored = all.filter(e => e.shoreHour != null);
-  let S = 4;
-  {
+  const cyc = (h: number) => wrap24(h - S);
+  const want = new Map<string, number>();
+  let S = 4, order: Entry[] = [];
+  function placeInTime() {
+    S = 4;
+    want.clear();
     const hs = anchored.map(e => wrap24(lightHour(e))).sort((a, b) => a - b); let best = -1;
     for (let i = 0; i < hs.length; i++) { const a = hs[i], b = i + 1 < hs.length ? hs[i + 1] : hs[0] + 24; if (b - a > best) { best = b - a; S = wrap24(a + (b - a) / 2); } }
+    // Untimed pieces stay near related work, or float in open water.
+    for (const e of anchored) want.set(e.id, cyc(lightHour(e)));
+    const afloat = all.filter(e => e.shoreHour == null);
+    const lonely: Entry[] = [];
+    for (const e of afloat) {
+      const rel = anchored.filter(o => o.ideas?.some(i => e.ideas?.includes(i)) || e.links?.includes(o.id) || o.links?.includes(e.id));
+      if (!rel.length) { lonely.push(e); continue; }
+      let sx = 0, sy = 0; for (const o of rel) { const a = want.get(o.id)! / 24 * Math.PI * 2; sx += Math.cos(a); sy += Math.sin(a); }
+      want.set(e.id, wrap24(Math.atan2(sy, sx) / (Math.PI * 2) * 24 + (hash(e.id) - .5) * 1.2));
+    }
+    lonely.sort((a, b) => hash(a.id) - hash(b.id));
+    for (const e of lonely) { // into the widest open water
+      const us = [...want.values()].sort((a, b) => a - b); let best = -1, at = 12;
+      for (let i = 0; i < us.length; i++) { const a = us[i], b = i + 1 < us.length ? us[i + 1] : us[0] + 24; if (b - a > best) { best = b - a; at = wrap24(a + (b - a) / 2); } }
+      if (!us.length) at = hash(e.id) * 24;
+      want.set(e.id, at);
+    }
+    order = [...all].sort((a, b) => want.get(a.id)! - want.get(b.id)! || a.id.localeCompare(b.id));
   }
-  const cyc = (h: number) => wrap24(h - S);
-  // untimed pieces are not forced onto an hour: they float beside what they share thoughts or links with, or in the open water
-  const want = new Map<string, number>();
-  for (const e of anchored) want.set(e.id, cyc(lightHour(e)));
-  const afloat = all.filter(e => e.shoreHour == null);
-  const lonely: Entry[] = [];
-  for (const e of afloat) {
-    const rel = anchored.filter(o => o.ideas?.some(i => e.ideas?.includes(i)) || e.links?.includes(o.id) || o.links?.includes(e.id));
-    if (!rel.length) { lonely.push(e); continue; }
-    let sx = 0, sy = 0; for (const o of rel) { const a = want.get(o.id)! / 24 * Math.PI * 2; sx += Math.cos(a); sy += Math.sin(a); }
-    want.set(e.id, wrap24(Math.atan2(sy, sx) / (Math.PI * 2) * 24 + (hash(e.id) - .5) * 1.2));
-  }
-  lonely.sort((a, b) => hash(a.id) - hash(b.id));
-  for (const e of lonely) { // into the widest open water
-    const us = [...want.values()].sort((a, b) => a - b); let best = -1, at = 12;
-    for (let i = 0; i < us.length; i++) { const a = us[i], b = i + 1 < us.length ? us[i + 1] : us[0] + 24; if (b - a > best) { best = b - a; at = wrap24(a + (b - a) / 2); } }
-    if (!us.length) at = hash(e.id) * 24;
-    want.set(e.id, at);
-  }
-  const order = [...all].sort((a, b) => want.get(a.id)! - want.get(b.id)! || a.id.localeCompare(b.id));
+  placeInTime();
 
   // ── layout ──────────────────────────────────────
   let H = 0, sceneTop = 0, vw = 0, vh = 0, P = 1, pad = 0, anchors: [number, number][] = [];
@@ -387,7 +420,7 @@ export function startHorizon() {
     const [x, y] = pt(h); cySun.setAttribute('cx', x.toFixed(2)); cySun.setAttribute('cy', y.toFixed(2));
     const [yx, yy] = pt(nowHour(), 15); cyYou.setAttribute('cx', yx.toFixed(2)); cyYou.setAttribute('cy', yy.toFixed(2));
     const w = phaseAt(h); if (cyWord.textContent !== w) cyWord.textContent = w;
-    const vn = String(Math.round(h)), vt = w + (Math.abs(wrap24(h - nowHour() + 12) - 12) < .5 ? ', as outside your window now' : '');
+    const vn = String(Math.round(h)), vt = w + (Math.abs(wrap24(h - nowHour() + 12) - 12) < .5 ? ', current clock hour' : '');
     if (cycleEl.getAttribute('aria-valuenow') !== vn) cycleEl.setAttribute('aria-valuenow', vn); if (cycleEl.getAttribute('aria-valuetext') !== vt) cycleEl.setAttribute('aria-valuetext', vt);
   }
   const drawDayArc = () => { const [ax, ay] = pt(rise), [bx, by2] = pt(set); cyDay.setAttribute('d', `M${ax.toFixed(2)},${ay.toFixed(2)} A15,15 0 ${set - rise > 12 ? 1 : 0} 1 ${bx.toFixed(2)},${by2.toFixed(2)}`); };
@@ -416,7 +449,6 @@ export function startHorizon() {
   const compact = matchMedia('(max-width: 1020px)');
   const more = $<HTMLDetailsElement>('.hz-more');
   const morePanel = $('.hz-more-panel', more);
-  const skyControl = $('[data-hz-sky]');
   const waysIn = $('.hz-ways');
   const skyHome = document.createComment('Horizon sky control');
   skyControl.before(skyHome);
@@ -631,8 +663,18 @@ export function startHorizon() {
   let moved = !!store.get('hz-moved');
   shore.addEventListener('scroll', () => { if (!moved && Math.abs(shore.scrollLeft - startX) > vw * .25 && Math.abs(shore.scrollLeft - startX) < P * .9) { moved = true; store.set('hz-moved', '1'); body.classList.add('hz-has-moved'); } }, { passive: true });
   if (moved) body.classList.add('hz-has-moved');
-  $('[data-hz-sky]').addEventListener('click', () => { const h = viewHour; skyMode = skyMode === 'today' ? 'as-photographed' : 'today'; store.set('hz-sky', skyMode); setSky(); drawDayArc(); layout(); goHour(h, false); sky();
-    say(skyMode === 'today' ? 'Sky follows today\'s sunrise and sunset (an approximation, not an astronomical simulation).' : 'Sky follows the days the photographs were taken.', 5000); });
+  skyControl.addEventListener('click', () => {
+    stopDrift();
+    skyMode = skyMode === 'today' ? 'as-photographed' : 'today';
+    store.set('hz-sky', skyMode);
+    setSky();
+    placeInTime();
+    drawDayArc();
+    relayout();
+    say(skyMode === 'today'
+      ? "Sky follows an approximation of today's daylight at the shore."
+      : 'Sky follows the days the photographs were taken.', 5000);
+  });
 
   // ── start ─────────────────────────────────────────
   function relayout() {
@@ -664,7 +706,7 @@ export function startHorizon() {
       store.set('hz-seen', '1');
       if (focusChosen) return;
       setFocus('detail', false);
-      say(`Outside your window: ${phaseAt(nowHour())}. The day here turns without end — move through it, or let it pass · turn the dial: contact, detail, structure, label.`, 8000);
+      say(`At this hour on the shore: ${phaseAt(nowHour())}. The day here turns without end — move through it, or let it pass · turn the dial: contact, detail, structure, label.`, 8000);
     }, 1500);
   }
   if (deep) open(decodeURIComponent(deep[1]), false);
