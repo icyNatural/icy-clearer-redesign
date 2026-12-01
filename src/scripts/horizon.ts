@@ -2,7 +2,7 @@
 // The shore is a day assembled from many days, and it has no beginning or end: it turns, as a day does.
 // Three kinds of time are kept apart (2026-11-30):
 //   environmental — the sky: light and colour follow the position along the shore (words of light, not clock numbers);
-//   recorded      — a piece sits where its own clock put it (camera, post); shown precisely only in Structure and in its details;
+//   recorded      — a piece sits where its own clock put it (camera, post); shown precisely in each piece’s details;
 //   experienced   — Chad may place a piece in his own time (Studio); untimed pieces float near what they share thoughts with.
 // Living creations open as themselves (the running app), with screenshots and recordings only as entrances.
 import { livingStage, livingRows } from './living';
@@ -103,6 +103,7 @@ export function startHorizon() {
     skyControl.setAttribute('aria-pressed', String(today));
   }
   setSky();
+  const openingHour = () => (solar.firstGlow + solar.firstLight) / 2;
   const phaseAt = (h: number) => { h = wrap24(h); let w = words[0][1]; for (const [s, n] of words) if (h >= s) w = n; return w; };
   function lightHour(e: Entry) {
     if (e.anchor !== 'light' || !e.light) return e.shoreHour!;
@@ -231,24 +232,19 @@ export function startHorizon() {
     let gx = pad, gw = 0, last = pad; for (const [i, e] of order.entries()) { const p = pos.get(e.id)!; if (p.x - last > gw) { gw = p.x - last; gx = last; } last = p.x + labelWidths[i]; }
     if (pad + P - last > gw) { gw = pad + P - last; gx = last; }
     [openEl, openEcho].forEach((el, k) => { el.style.left = (gx + 40 + k * P) + 'px'; el.style.width = Math.max(0, gw - 80) + 'px'; el.hidden = gw < 260; });
-    // ruler: words of light (and, only in Structure, the clock)
+    // Ruler: the progression of light along the shore.
     ruler.textContent = '';
     for (let k = 0; k < 2; k++) {
       for (const [h, w] of words) { const t = document.createElement('span'); t.className = 'hz-phase'; t.style.left = (hourToX(wrap24(h)) + k * P) + 'px'; t.textContent = w; ruler.append(t); }
-      for (let hr = 0; hr < 24; hr++) { const t = document.createElement('span'); t.className = 'hz-tick'; t.style.left = (hourToX(hr) + k * P) + 'px'; if (hr % 3 === 0) t.textContent = fmt(hr); else t.classList.add('minor'); ruler.append(t); }
-      const n = document.createElement('span'); n.className = 'hz-tick now'; n.dataset.now = String(k); ruler.append(n);
     }
-    for (const selector of ['.hz-phase', '.hz-tick:not(.now):not(.minor)']) {
-      const ticks = $$<HTMLElement>(selector, ruler).map(el => ({ el, x: parseFloat(el.style.left), w: el.offsetWidth }));
-      let right = -Infinity;
-      for (const { el, x, w } of ticks.sort((a, b) => a.x - b.x)) {
-        el.hidden = x < right;
-        if (!el.hidden) right = x + w + 10;
-      }
+    const labels = $$('.hz-phase', ruler).map(el => ({ el, x: parseFloat(el.style.left), w: el.offsetWidth }));
+    let right = -Infinity;
+    for (const { el, x, w } of labels.sort((a, b) => a.x - b.x)) {
+      el.hidden = x < right;
+      if (!el.hidden) right = x + w + 10;
     }
     placeIdeas();
     drawThreads();
-    updateNow();
   }
 
   function placeIdeas() {
@@ -412,16 +408,15 @@ export function startHorizon() {
   });
 
   // ── the cycle: a small sky-dial (noon at the top, midnight at the bottom). Drag around it to travel. ──
-  const cycleEl = $('.hz-cycle'), cyWord = $('.hz-cy-word'), cySun = $<SVGCircleElement>('.hz-cy-sun'), cyYou = $<SVGCircleElement>('.hz-cy-you'), cyDay = $<SVGPathElement>('.hz-cy-day');
+  const cycleEl = $('.hz-cycle'), cyWord = $('.hz-cy-word'), cySun = $<SVGCircleElement>('.hz-cy-sun'), cyDay = $<SVGPathElement>('.hz-cy-day');
   const ang = (h: number) => (h - 12) / 24 * Math.PI * 2 - Math.PI / 2;
   const pt = (h: number, r = 15) => [Math.cos(ang(h)) * r, Math.sin(ang(h)) * r];
-  const nowHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   function drawCycle(h: number) {
     const [x, y] = pt(h); cySun.setAttribute('cx', x.toFixed(2)); cySun.setAttribute('cy', y.toFixed(2));
-    const [yx, yy] = pt(nowHour(), 15); cyYou.setAttribute('cx', yx.toFixed(2)); cyYou.setAttribute('cy', yy.toFixed(2));
     const w = phaseAt(h); if (cyWord.textContent !== w) cyWord.textContent = w;
-    const vn = String(Math.round(h)), vt = w + (Math.abs(wrap24(h - nowHour() + 12) - 12) < .5 ? ', current clock hour' : '');
-    if (cycleEl.getAttribute('aria-valuenow') !== vn) cycleEl.setAttribute('aria-valuenow', vn); if (cycleEl.getAttribute('aria-valuetext') !== vt) cycleEl.setAttribute('aria-valuetext', vt);
+    const position = String(Math.round(h));
+    if (cycleEl.getAttribute('aria-valuenow') !== position) cycleEl.setAttribute('aria-valuenow', position);
+    if (cycleEl.getAttribute('aria-valuetext') !== w) cycleEl.setAttribute('aria-valuetext', w);
   }
   const drawDayArc = () => { const [ax, ay] = pt(rise), [bx, by2] = pt(set); cyDay.setAttribute('d', `M${ax.toFixed(2)},${ay.toFixed(2)} A15,15 0 ${set - rise > 12 ? 1 : 0} 1 ${bx.toFixed(2)},${by2.toFixed(2)}`); };
   drawDayArc();
@@ -437,13 +432,14 @@ export function startHorizon() {
       let h = (gliding() ? cyTarget : viewHour) + d; const c = shore.scrollLeft + vw / 2;
       for (let i = 0; i < 24 && Math.abs(nearestCentre(hourToX(h)) - c) < 12; i++) h += d;
       cyTarget = wrap24(h); goHour(cyTarget);
-    } else if (e.key === 'Home') { e.preventDefault(); cyTarget = nowHour(); goHour(cyTarget); }
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      e.stopPropagation();
+      stopDrift();
+      cyTarget = openingHour();
+      goHour(cyTarget);
+    }
   });
-
-  // ── now ───────────────────────────────────────────
-  function updateNow() { for (const t of $$<HTMLElement>('[data-now]', ruler)) t.style.left = (hourToX(nowHour()) + +t.dataset.now! * P) + 'px'; }
-  $('[data-hz-now]').addEventListener('click', () => { stopDrift(); goHour(nowHour()); });
-  setInterval(updateNow, 30000);
 
   // Keep the same controls and state when the toolbar folds on narrow screens.
   const compact = matchMedia('(max-width: 1020px)');
@@ -480,7 +476,7 @@ export function startHorizon() {
   const focusWords: Record<Focus, string> = {
     contact: 'Contact — light and colour, before anything is named.',
     detail: 'Detail — the things themselves. Moving things move.',
-    structure: 'Structure — what connects to what, and when the clocks say it was.',
+    structure: 'Structure — what connects to what along the shore.',
     label: 'Label — the words come forward; the images recede.',
   };
   let focusChosen = false;
@@ -693,7 +689,8 @@ export function startHorizon() {
   document.fonts.ready.then(relayout);
   layout();
   const deep = location.hash.match(/^#\/at\/(.+)$/);
-  if (location.hash === '#hz-elsewhere') { goHour(nowHour(), false); elseDlg.showModal(); } else if (!deep) goHour(nowHour(), false);
+  goHour(openingHour(), false);
+  if (location.hash === '#hz-elsewhere') elseDlg.showModal();
   startX = shore.scrollLeft;
   sky();
   const saved = store.get('hz-focus') as Focus | null;
@@ -706,7 +703,7 @@ export function startHorizon() {
       store.set('hz-seen', '1');
       if (focusChosen) return;
       setFocus('detail', false);
-      say(`At this hour on the shore: ${phaseAt(nowHour())}. The day here turns without end — move through it, or let it pass · turn the dial: contact, detail, structure, label.`, 8000);
+      say('Move along the shore or turn the dial to follow the light.', 5000);
     }, 1500);
   }
   if (deep) open(decodeURIComponent(deep[1]), false);

@@ -52,8 +52,6 @@ body[data-focus='structure'] .hz-clearer, body[data-focus='label'] .hz-clearer {
 .hz-sig { font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 1rem; }
 .hz-top { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; align-items: center; pointer-events: auto; }
 .hz-top a, .hz-top button { font: inherit; font-size: .74rem; letter-spacing: .08em; color: inherit; background: none; border: 1px solid var(--line); border-radius: 99px; padding: .45rem .8rem; text-decoration: none; cursor: pointer; min-height: 36px; display: inline-flex; gap: .45rem; align-items: center; }
-.hz-now .hz-clock { font-variation-settings: 'MONO' 1, 'CASL' 0; }
-.hz-now-label { opacity: .6; }
 
 /* ── shore ────────────────────────────────────────── */
 .hz-shore { position: fixed; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; outline: none; -webkit-overflow-scrolling: touch; }
@@ -61,9 +59,6 @@ body[data-focus='structure'] .hz-clearer, body[data-focus='label'] .hz-clearer {
 .hz-track { position: relative; height: 100%; }
 .hz-line { position: absolute; left: 0; right: 0; top: var(--horizon); height: 1px; background: var(--line); }
 .hz-ruler { position: absolute; left: 0; right: 0; top: var(--horizon); height: 3rem; pointer-events: none; }
-.hz-tick { position: absolute; top: 0; height: 7px; border-left: 1px solid var(--line); font-size: .64rem; letter-spacing: .06em; color: var(--ink-soft); padding: 9px 0 0 4px; font-variation-settings: 'MONO' 1, 'CASL' 0; transition: opacity var(--t); }
-.hz-tick.minor { height: 4px; padding: 0; }
-.hz-tick.now { border-left: 1.5px solid currentColor; height: 16px; color: var(--ink); }
 
 
 .hz-items { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
@@ -139,7 +134,6 @@ body[data-focus='structure'] .hz-clearer, body[data-focus='label'] .hz-clearer {
 [data-focus='structure'] .hz-words { display: none; }
 [data-focus='structure'] .hz-title { font-size: .86rem; }
 [data-focus='structure'] .hz-idea { font-size: .92rem; }
-[data-focus='structure'] .hz-tick { color: var(--ink); }
 /* LABEL: words come forward, images recede */
 [data-focus='label'] .hz-contact { opacity: 0; }
 [data-focus='label'] .hz-img { opacity: .16; filter: blur(5px) saturate(.4); }
@@ -211,7 +205,6 @@ body[data-focus='structure'] .hz-clearer, body[data-focus='label'] .hz-clearer {
   .hz-top a, .hz-top button { padding: .4rem .65rem; }
   .hz-sig { display: none; }
   .hz-word { font-size: 1.05rem; letter-spacing: .1em; }
-  .hz-now-label { display: none; }
   .hz-top a, .hz-top button { font-size: .68rem; min-height: 40px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -274,16 +267,10 @@ body:not(.hz-has-moved) .hz-edge-next::after { content: 'the day continues'; pos
 .hz-cy-ring { fill: none; stroke: var(--line); stroke-width: 1.4; }
 .hz-cy-day { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: .55; }
 .hz-cy-sun { fill: var(--ink); }
-.hz-cy-you { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .8; }
 .hz-cy-word { font-family: var(--serif); font-style: italic; font-size: .95rem; letter-spacing: .01em; min-width: 7em; white-space: nowrap; }
 .hz-drift[aria-pressed='true'] { background: var(--ink); color: var(--sky-low); }
-/* words of light along the waterline; the clock appears only in Structure */
+/* Words of light along the waterline. */
 .hz-phase { position: absolute; top: 0; padding: 10px 0 0 6px; border-left: 1px solid var(--line); height: 7px; white-space: nowrap; font-family: var(--serif); font-style: italic; font-size: .82rem; color: var(--ink-soft); transition: opacity var(--t); }
-.hz-tick:not(.now) { color: transparent; border-left-color: transparent; }
-[data-focus='structure'] .hz-tick:not(.now) { color: var(--ink); border-left-color: var(--line); }
-[data-focus='structure'] .hz-phase { opacity: .35; padding-top: 24px; }
-.hz-when { display: none; }
-[data-focus='structure'] .hz-when { display: inline; }
 /* untimed things float: no mirror, a ripple, a slow bob */
 .is-afloat .hz-frame { animation: hz-bob 7s ease-in-out infinite; animation-delay: calc(var(--x) * -0.003s); }
 .hz-ripple { position: absolute; left: 8%; width: 84%; top: calc(var(--h) + var(--gap, 0px) * .5 - 6px); height: 12px; border-radius: 50%; border: 1px solid var(--line); opacity: .55; pointer-events: none; animation: hz-ripple 7s ease-in-out infinite; animation-delay: calc(var(--x) * -0.003s); }
@@ -308,7 +295,7 @@ body:not(.hz-has-moved) .hz-edge-next::after { content: 'the day continues'; pos
 .hz-else::backdrop { background: rgba(5,7,9,.35); backdrop-filter: blur(3px); }
 .hz-else .hz-elsewhere { position: static; width: auto; max-height: none; overflow: visible; }
 .hz-else-close { font: inherit; font-size: .74rem; letter-spacing: .08em; margin-top: 1rem; color: inherit; background: none; border: 1px solid var(--line); border-radius: 99px; padding: .5rem .9rem; min-height: 40px; cursor: pointer; }
-.hz-open[hidden] { display: none; }
+.hz-phase[hidden], .hz-open[hidden] { display: none; }
 @media (max-width: 640px) {
   .hz-cy-word { font-size: .85rem; }
   .hz-top .hz-drift { padding: .4rem .55rem; }
@@ -351,7 +338,7 @@ astro-dev-toolbar { display: none !important; }
 }
 
 /* Keep the scene legible without flattening the changing sky. */
-.hz-title, .hz-meta, .hz-words, .hz-idea, .hz-phase, .hz-tick, .hz-mark, .hz-top, .hz-open {
+.hz-title, .hz-meta, .hz-words, .hz-idea, .hz-phase, .hz-mark, .hz-top, .hz-open {
   text-shadow: var(--shore-shadow, 0 0 .28rem #fff9eb);
 }
 .hz[data-dark] {
@@ -360,8 +347,6 @@ astro-dev-toolbar { display: none !important; }
 .hz[data-dark] .hz-idea::before, .hz[data-dark] .hz-cy-sun {
   filter: drop-shadow(0 0 3px #d6e1ff);
 }
-[data-focus='structure'] .hz-phase, .hz-now-label { opacity: 1; }
-.hz-tick[hidden], .hz-phase[hidden] { display: none; }
 .hz-top a, .hz-top button, .hz-cycle, .hz-more summary {
   background: color-mix(in srgb, var(--sky-low) 87%, transparent);
   text-shadow: none;
@@ -400,11 +385,10 @@ astro-dev-toolbar { display: none !important; }
 }
 
 /* Give the waterline scale and the photo captions their own rows. */
-.hz-tick:not(.now) { visibility: hidden; }
-[data-focus='structure'] .hz-tick:not(.now) { visibility: visible; }
 [data-focus='detail'] .has-frame .hz-label,
 [data-focus='structure'] .has-frame .hz-label {
-  padding-top: calc(var(--gap, 0px) * .5 + var(--caption-offset));
+  padding-top: calc(var(--gap, 0px) * .5 + 1.8rem);
 }
-[data-focus='detail'] { --caption-offset: 1.8rem; }
-[data-focus='structure'] { --caption-offset: 2.6rem; }
+@media (orientation: portrait) and (max-width: 640px) {
+  .hz-edge { top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 4rem); }
+}

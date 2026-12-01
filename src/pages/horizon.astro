@@ -2,8 +2,8 @@
 // ICY Horizon — one shore, a day without beginning or end, four resolutions. One of several environments over the shared ICY Field (src/lib/field.ts).
 // Production builds include only entries with visibility "public". In author mode drafts are shown, marked, and the studio link appears.
 // Time (2026-11-30): the sky is environmental time; pieces sit at their *recorded* time (or the light they show, or Chad's own placement);
-// untimed pieces float rather than being forced onto an hour. No clock numbers are shown except in Structure and in a piece's details.
-import { loadField, safeJson, fmtHour as fmt, kindWord, hourWord, formWord, accessWord } from '../lib/field';
+// untimed pieces float rather than being forced onto an hour. No clock numbers are shown except in a piece's details.
+import { loadField, safeJson, kindWord, hourWord, formWord, accessWord } from '../lib/field';
 import '../styles/horizon.css';
 
 const data = loadField();
@@ -43,11 +43,10 @@ const living = (e: any) => e.live && e.live.form !== 'writing';
     </header>
 
     <nav class="hz-top" aria-label="Shore">
-      <div class="hz-cycle" role="slider" tabindex="0" aria-label="The light along the shore" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12" aria-valuetext="" title="Drag around the circle to travel through the day">
-        <svg viewBox="-20 -20 40 40" aria-hidden="true"><circle class="hz-cy-ring" r="15" /><path class="hz-cy-day" d="" /><circle class="hz-cy-you" r="2.2" cx="0" cy="-15" /><circle class="hz-cy-sun" r="3.6" cx="0" cy="-15" /></svg>
-        <span class="hz-cy-word">—</span>
+      <div class="hz-cycle" role="slider" tabindex="0" aria-label="The light along the shore" aria-valuemin="0" aria-valuemax="24" aria-valuenow="6" aria-valuetext="before dawn" title="Drag around the circle to travel through the day">
+        <svg viewBox="-20 -20 40 40" aria-hidden="true"><circle class="hz-cy-ring" r="15" /><path class="hz-cy-day" d="" /><circle class="hz-cy-sun" r="3.6" cx="0" cy="-15" /></svg>
+        <span class="hz-cy-word">before dawn</span>
       </div>
-      <button type="button" class="hz-now" data-hz-now title="Go to the current clock hour on the shore">now</button>
       <button type="button" class="hz-drift" data-hz-drift aria-pressed="false" title="Let the day pass slowly by itself"><span class="hz-long">let it </span>pass</button>
       <button type="button" class="hz-skymode" data-hz-sky aria-pressed="false" title="Sky colours: as the photographs were taken, or as today">sky: as photographed</button>
       <button type="button" data-hz-else aria-haspopup="dialog">elsewhere</button>
@@ -80,7 +79,7 @@ const living = (e: any) => e.live && e.live.form !== 'writing';
       <ol class="hz-items" id="hz-items" aria-label="Things on the shore">
         {entries.map((e: any) => (
           <li class={`hz-item kind-${e.kind}${e.media ? ' has-frame' : ''}${e.shoreHour == null ? ' is-afloat' : ''}${living(e) ? ` is-living access-${e.live.access}` : ''}${e.featured ? ' is-featured' : ''}${e.visibility !== 'public' ? ' is-draft' : ''}${e.status === 'forming' ? ' is-forming' : ''}`} data-id={e.id}>
-            <a href={`#/at/${e.id}`} class="hz-hit" aria-label={`${e.title} — ${word(e)}${living(e) ? `, ${accessWord[e.live.access]}` : ''}${e.anchor === 'recorded' ? `, ${hourWord(e.hourSource)} at ${fmt(e.hour)}` : e.shoreHour == null ? ', untimed' : `, ${hourWord(e.hourSource)}`}`}>
+            <a href={`#/at/${e.id}`} class="hz-hit" aria-label={`${e.title} — ${word(e)}${living(e) ? `, ${accessWord[e.live.access]}` : ''}${e.shoreHour == null ? ', untimed' : `, ${hourWord(e.hourSource)}`}`}>
               {e.media ? (
                 <span class="hz-frame" style={`view-transition-name: item-${e.id}`}>
                   <canvas class="hz-contact" width={e.media.cols} height={e.media.rows} aria-hidden="true"></canvas>
@@ -93,7 +92,7 @@ const living = (e: any) => e.live && e.live.form !== 'writing';
               )}
               <span class="hz-label">
                 {e.kind === 'room' && <span class="hz-room-tag"><span aria-hidden="true">↳</span> Room</span>}
-                <span class="hz-meta">{e.kind !== 'room' && word(e)}{living(e) ? `${e.kind === 'room' ? '' : ' · '}${accessWord[e.live.access]}` : ''}{e.shoreHour == null ? ' · untimed' : e.anchor !== 'recorded' ? ` · ${hourWord(e.hourSource)}` : ''}{e.visibility !== 'public' ? ` · ${e.visibility}` : ''}{e.anchor === 'recorded' && <span class="hz-when"> · {fmt(e.hour)}</span>}</span>
+                <span class="hz-meta">{e.kind !== 'room' && word(e)}{living(e) ? `${e.kind === 'room' ? '' : ' · '}${accessWord[e.live.access]}` : ''}{e.shoreHour == null ? ' · untimed' : e.anchor !== 'recorded' ? ` · ${hourWord(e.hourSource)}` : ''}{e.visibility !== 'public' ? ` · ${e.visibility}` : ''}</span>
                 <span class="hz-title">{e.title}</span>
                 {e.words && <span class="hz-words">{e.words}</span>}
               </span>
