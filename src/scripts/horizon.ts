@@ -103,7 +103,10 @@ export function startHorizon() {
     skyControl.setAttribute('aria-pressed', String(today));
   }
   setSky();
-  const openingHour = () => (solar.firstGlow + solar.firstLight) / 2;
+  const deviceHour = () => {
+    const now = new Date();
+    return now.getHours() + now.getMinutes() / 60;
+  };
   const phaseAt = (h: number) => { h = wrap24(h); let w = words[0][1]; for (const [s, n] of words) if (h >= s) w = n; return w; };
   function lightHour(e: Entry) {
     if (e.anchor !== 'light' || !e.light) return e.shoreHour!;
@@ -436,7 +439,7 @@ export function startHorizon() {
       e.preventDefault();
       e.stopPropagation();
       stopDrift();
-      cyTarget = openingHour();
+      cyTarget = deviceHour();
       goHour(cyTarget);
     }
   });
@@ -689,7 +692,7 @@ export function startHorizon() {
   document.fonts.ready.then(relayout);
   layout();
   const deep = location.hash.match(/^#\/at\/(.+)$/);
-  goHour(openingHour(), false);
+  goHour(deviceHour(), false);
   if (location.hash === '#hz-elsewhere') elseDlg.showModal();
   startX = shore.scrollLeft;
   sky();
