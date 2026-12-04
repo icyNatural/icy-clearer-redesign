@@ -1078,3 +1078,41 @@ html[data-scene='generativity'] .gr-fallback .fb-branches {
     font-size: clamp(24px, 6.8vw, 34px);
   }
 }
+
+
+/* ICY Visual Lab — type and ink only.
+   Barlow and Bodoni are catalog faces already self-hosted by ICY CLEAR.
+   Spatial / Editorial inspired ink; leave stage accents, geometry, motion,
+   navigation, canvas, surfaces and shared philosophy CSS untouched. */
+.gr-hero__lead,
+.gr-opening__lead,
+.gr-opening__quiet,
+.gr-chapter__copy,
+.gr-plate__desc,
+.gr-contrast-item p,
+.gr-stage__note,
+.gr-closing__note {
+  font-family: var(--ph-condensed);
+  color: #edf3f8;
+}
+.gr-opening__quiet,
+.gr-contrast-item p {
+  color: #c1cbd4;
+}
+.gr-hero__lead em,
+.gr-turning-followup {
+  color: #d8bd91;
+}
+.gr-turning-quote,
+.gr-chapter__quote {
+  color: #eff7ff;
+}
+.gr-turning-quote em,
+.gr-hero__title em,
+.gr-closing__title em {
+  color: #a4d5e6;
+}
+.gr-opening h2 em,
+.gr-affordances h2 em {
+  color: #96b8ff;
+}
