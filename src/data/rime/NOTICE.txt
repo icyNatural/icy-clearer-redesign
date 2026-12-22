@@ -1,0 +1,3 @@
+words.txt: 30,000 common words with pronunciations, one character per sound.
+Pronunciations: The CMU Pronouncing Dictionary, Copyright (C) 1993-2015 Carnegie Mellon University (http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Used under its BSD-style licence, which asks that this notice be kept.
+Order: SUBTLEX-US word frequencies (Brysbaert & New, 2009).

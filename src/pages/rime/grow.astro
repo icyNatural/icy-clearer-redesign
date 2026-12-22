@@ -1,0 +1,24 @@
+---
+import Rime from '../../layouts/Rime.astro';
+---
+<Rime title="Grow — Icy Clearer" description="Steer temperature and moisture while a snow crystal grows, hear it, and keep it." here="grow" night bodyClass="room">
+  <main id="main">
+    <div class="grow">
+      <canvas class="crystal" role="img" aria-label="A snow crystal, growing"></canvas>
+      <div class="words">
+        <h1 class="big">Weather</h1>
+        <p class="lede">A crystal cannot take anything back. Move through the cloud while it falls and every change you make stays in it.</p>
+        <div class="controls">
+          <canvas class="sky" aria-hidden="true"></canvas>
+          <div class="axis" aria-hidden="true"><span>−22 °C</span><span>warmer →</span><span>−2 °C</span></div>
+          <div class="sliders"><label for="t">Temperature</label><input id="t" type="range" min="0" max="35" value="13" /><output for="t" data-t></output><label for="h">Moisture</label><input id="h" type="range" min="0" max="35" value="25" /><output for="h" data-h></output></div>
+          <div class="row"><button type="button" class="go" data-again>Start a new one</button><button type="button" data-hear disabled>Hear it</button><button type="button" data-keep disabled>Keep it</button><button type="button" data-link disabled>Copy link</button><button type="button" data-png disabled>Save picture</button></div>
+          <p class="say" role="status" data-say></p>
+        </div>
+      </div>
+    </div>
+    <section class="shelf" data-shelf hidden><h2>Kept in this browser</h2><ul></ul></section>
+    <section class="shelf"><p class="lede">The growth follows Gravner and Griffeath’s snow-crystal model, computed as you watch. The link between weather and shape follows the trend Ukichiro Nakaya found in the 1930s: branching near −15 °C, plates on either side. It is a model, so it leaves out the needles and columns that real clouds make.</p></section>
+  </main>
+  <script>import '../../scripts/rime/grow-room';</script>
+</Rime>

@@ -3,13 +3,14 @@
   "git": {
     "deploymentEnabled": {
       "review/horizon-hardening": true,
-      "preview/stillwater": true
+      "preview/stillwater": true,
+      "preview/rime": true
     }
   },
   "routes": [
     {
       "src": "^/$",
-      "dest": "/stillwater.html"
+      "dest": "/rime.html"
     },
     {
       "handle": "filesystem"

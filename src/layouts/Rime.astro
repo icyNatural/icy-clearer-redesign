@@ -1,0 +1,40 @@
+---
+// Rime — the frame shared by the glass, time, verse and crystal rooms.
+import '../styles/rime.css';
+interface Props { title: string; description: string; here?: string; night?: boolean; foot?: boolean; bodyClass?: string }
+const { title, description, here = '', night = false, foot = true, bodyClass = '' } = Astro.props;
+const rooms = [['see', '/rime/see.html', 'See'], ['move', '/rime/move.html', 'Move'], ['say', '/rime/say.html', 'Say'], ['grow', '/rime/grow.html', 'Grow']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
+  <meta name="theme-color" content={night ? '#081821' : '#dde9ee'} />
+  <meta name="author" content="Chad Hamilton" />
+  <link rel="icon" href="/stillwater/eye.webp" />
+</head>
+<body class:list={['rime', night && 'night', bodyClass]}>
+  <a class="skip" href="#main">Skip to the page</a>
+  <slot name="before" />
+  <header class="top">
+    <a class="home" href="/rime.html" aria-label="Icy Clearer, home"><img src="/stillwater/eye.webp" alt="" width="38" height="38" data-mark /><span>Icy Clearer</span></a>
+    <nav aria-label="Main">
+      {rooms.map(([id, href, label]) => <a href={href} aria-current={here === id ? 'page' : undefined}>{label}</a>)}
+      <a href="/rime.html#write">Write</a>
+    </nav>
+  </header>
+  <slot />
+  {foot && <footer class="foot">
+    <div><a href="https://instagram.com/icyclearer">Instagram</a><a href="https://x.com/icyclearer">X</a><a href="https://youtube.com/@icyclear">YouTube</a><a href="https://github.com/icynatural">GitHub</a><a href="mailto:icynatural@proton.me">icynatural@proton.me</a></div>
+    <div>Other ways to see this place: <a href="/horizon.html">Horizon</a><a href="/stillwater.html">Stillwater</a><a href="/constellation.html">Constellation</a><a href="/listen.html">Listening</a></div>
+  </footer>}
+  <script>
+    // Once you have grown a crystal of your own, it becomes the mark that takes you home.
+    try { const mine = JSON.parse(localStorage.getItem('rime:mine') ?? 'null'); if (mine?.mark?.startsWith('data:image/png')) for (const img of document.querySelectorAll<HTMLImageElement>('[data-mark]')) { img.src = mine.mark; img.dataset.mine = ''; } } catch {}
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+---
+import Rime from '../../layouts/Rime.astro';
+import { loadField, fmtHour } from '../../lib/field';
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const photos = loadField().entries.filter((e: any) => e.kind === 'photo' && e.id !== 'portrait' && e.media).map((e: any) => ({ id: e.id, title: e.title, src: e.media.src, fact: [e.anchor === 'recorded' ? fmtHour(e.hour) : '', e.captured ? `${months[+e.captured.slice(5, 7) - 1]} ${e.captured.slice(0, 4)}` : ''].filter(Boolean).join(', '), contact: e.media.contact, cols: e.media.cols, rows: e.media.rows }));
+const cells = (p: any) => Array.from({ length: p.cols * p.rows }, (_, i) => p.contact.slice(i * 6, i * 6 + 6));
+---
+<Rime title="See — Icy Clearer" description="Chad Hamilton’s photographs under frost. Clear the glass to look; the name arrives after you have seen it." here="see" foot={false} bodyClass="look">
+  <canvas class="glass" slot="before" aria-hidden="true"></canvas>
+  <img class="plain" slot="before" alt="" hidden />
+  <main id="main" class="under">
+    <div aria-live="polite"><h1 class="big" data-title>Look first.</h1><p class="fact" data-fact>Warm the frost with your hand. Hold still to melt more.</p></div>
+    <div class="row"><button type="button" data-name>Name it</button><button type="button" data-prev aria-label="Previous photograph">←</button><button type="button" data-next aria-label="Next photograph">→</button></div>
+    <div class="strip" role="group" aria-label="Photographs, as first light and colour">
+      {photos.map((p: any, i: number) => <button type="button" data-i={i} aria-pressed="false" aria-label={`Photograph ${i + 1} of ${photos.length}: ${p.title}`} style={`grid-template-columns:repeat(${p.cols},1fr)`}>{cells(p).map((c: string) => <i style={`background:#${c}`}></i>)}</button>)}
+    </div>
+  </main>
+  <script type="application/json" id="photos" set:html={JSON.stringify(photos.map(({ contact, cols, rows, ...p }: any) => p)).replace(/</g, '\\u003c')}></script>
+  <script>
+    import { Pane } from '../../scripts/rime/frost';
+    const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+    const photos = JSON.parse($('#photos').textContent!) as { id: string; title: string; src: string; fact: string }[];
+    const title = $('[data-title]'), fact = $('[data-fact]'), nameIt = $<HTMLButtonElement>('[data-name]'), tiles = [...document.querySelectorAll<HTMLButtonElement>('.strip button')], plain = $<HTMLImageElement>('img.plain');
+    let at = 0, named = false, pane: Pane | null = null;
+    const contain = (w: number, h: number, a: number) => { const top = 66, bottom = $('.under').offsetHeight, H = h - top - bottom, cover = Math.max(w / a, H), fit = Math.min(w / a, H), s = Math.min(cover, fit * 1.18); return { x: (w - s * a) / 2, y: top + (H - s) * .42, w: s * a, h: s }; };
+    try { pane = new Pane($<HTMLCanvasElement>('canvas.glass'), { place: contain, wall: .006, tint: 1, delay: 350, refreeze: 11, onClear: s => { if (s > .34) name(); } }); } catch { $('canvas.glass').remove(); plain.hidden = false; }
+    function name() { if (named) return; named = true; title.textContent = photos[at].title; fact.textContent = photos[at].fact; nameIt.disabled = true; }
+    function show(i: number, push = true) { at = (i + photos.length) % photos.length; named = false; nameIt.disabled = false; const p = photos[at]; tiles.forEach((t, k) => t.setAttribute('aria-pressed', String(k === at))); tiles[at].scrollIntoView({ block: 'nearest', inline: 'nearest' }); title.textContent = 'Look first.'; fact.textContent = 'What is there, before you call it anything?'; if (push) history.replaceState(null, '', '#' + p.id); if (pane) pane.show(p.src).catch(() => (fact.textContent = 'This photograph did not load. Try the next one.')); else { plain.src = p.src; plain.alt = p.title; name(); } }
+    tiles.forEach(t => (t.onclick = () => show(+t.dataset.i!))); $('[data-prev]').onclick = () => show(at - 1); $('[data-next]').onclick = () => show(at + 1); nameIt.onclick = () => { name(); pane?.clearAll(); };
+    addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+    addEventListener('hashchange', () => { const k = photos.findIndex(p => '#' + p.id === location.hash); if (k >= 0 && k !== at) show(k, false); });
+    show(Math.max(0, photos.findIndex(p => '#' + p.id === location.hash)), false);
+  </script>
+</Rime>

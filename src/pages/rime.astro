@@ -1,0 +1,76 @@
+---
+// Rime — home. Frost on glass; a crystal with six arms; the words; the made things; a letter.
+import Rime from '../layouts/Rime.astro';
+import { loadField } from '../lib/field';
+import { creationsWorld, gamingWorld } from '../data/living-worlds';
+const { ideas, entries } = loadField();
+const said = ideas.filter((i: any) => i.status === 'live' && i.id !== 'seeing-before-naming');
+const written = Object.values(import.meta.glob('./{models,system,modes}/*.md', { eager: true })).map((m: any) => ({ title: m.frontmatter.title, text: m.frontmatter.description, href: m.url.replace(/(?:\.html)?$/, '.html') }));
+const rooms = [
+  { title: 'Life as Continuous Development', text: 'The working framework: resources, security, freedom, creation, living, renewal.', href: '/clear.html' },
+  { title: 'Generative Reality', text: entries.find((e: any) => e.id === 'generative-reality')?.words, href: '/generative-reality.html' },
+  { title: 'Becoming', text: entries.find((e: any) => e.id === 'becoming-room')?.words, href: '/becoming.html' },
+];
+const clips = entries.filter((e: any) => e.kind === 'clip' && e.media);
+const works = creationsWorld.works;
+---
+<Rime title="Chad Hamilton — Icy Clearer" description="The home of Chad Hamilton: music, movement, photographs, language, mathematics and software. Warm the glass and come in." bodyClass="at-home">
+  <main id="main">
+    <section class="pane" aria-label="Chad Hamilton">
+      <img class="plain" src="/horizon/m/portrait.webp" alt="Chad reaching one hand toward the lens, locs falling across his face, beside his snowflake eye mark" width="1536" height="1527" fetchpriority="high" />
+      <canvas class="glass" aria-hidden="true"></canvas>
+      <div class="hello">
+        <h1 class="big"><span>Chad</span><span>Hamilton</span></h1>
+        <p>Music, nature, movement, photographs, language, numbers. This is where I keep what I make from them. <span data-cold>The glass has frozen over. Warm it with your hand.</span></p>
+        <div class="row"><button type="button" data-clear>Clear the glass</button><a class="button" href="#arms">Come in</a></div>
+        <p class="after" aria-live="polite" data-after></p>
+      </div>
+    </section>
+
+    <section class="arms night" id="arms" aria-labelledby="arms-h">
+      <h2 class="big" id="arms-h">Every crystal is a record of where it has been.</h2>
+      <p>No two paths through a cloud are the same, so no two crystals are. This one is growing from the words “Icy Clearer.” Each arm goes somewhere.</p>
+      <nav class="star" aria-label="Six ways in">
+        <canvas aria-hidden="true"></canvas>
+        <a class="l t" data-arm="120" href="/rime/see.html"><b>See</b><span>Photographs under frost. You look first; the name comes after.</span></a>
+        <a class="r t" data-arm="60" href="/rime/move.html"><b>Move</b><span>A hesitation pull-up, and time you can hold still with a finger.</span></a>
+        <a class="l m" data-arm="180" href="#think"><b>Think</b><span>What I keep coming back to, and the longer writing.</span></a>
+        <a class="r m" data-arm="0" href="/rime/say.html"><b>Say</b><span>Write a verse. The rhymes become the tune.</span></a>
+        <a class="l b" data-arm="-120" href="#play"><b>Play</b><span>Clips, ratings and Game OS.</span></a>
+        <a class="r b" data-arm="-60" href="/rime/grow.html"><b>Grow</b><span>Steer the weather. Keep the crystal it makes.</span></a>
+      </nav>
+    </section>
+
+    <section class="think" id="think" aria-label="Think">
+      <p>I don’t see development as a phase I must complete before I can start living. Learning, experimenting, creating, exploring, and enjoying the process are already ways of living.</p>
+      <ul class="said">{said.map((i: any) => <li>{i.href ? <a class="big" href={i.href}>{i.words}</a> : <span class="big">{i.words}</span>}</li>)}</ul>
+      <div class="papers">{[...rooms, ...written].map(w => <a href={w.href}><b>{w.title}</b><span>{w.text}</span></a>)}</div>
+    </section>
+
+    <section class="play night" id="play" aria-labelledby="play-h">
+      <h2 class="big" id="play-h">Play</h2>
+      <div class="reel">{clips.map((c: any) => <a href={c.id === 'venom' ? c.elsewhere[0].url : `/games.html?highlight=${c.youtube}`}><img src={c.media.src} alt="" loading="lazy" width="480" height="360" /><span>{c.title}</span></a>)}</div>
+      <div class="row"><a class="button" href="/games.html">Games</a><a class="button" href="/gaming/">Game OS, {gamingWorld.ratingCount} ratings</a><a class="button" href="/basketball.html">Basketball</a></div>
+    </section>
+
+    <section class="made" id="made" aria-labelledby="made-h">
+      <h2 class="big" id="made-h">Made things</h2>
+      <ul>{works.map((w: any) => <li><a href={w.href}><b>{w.title}</b><span>{w.description}</span><i>{w.external ? 'Open ↗' : 'Open'}</i></a></li>)}
+        <li><a href="https://tech.icyclearer.com/"><b>Technical portfolio</b><span>Engineering work, experience and résumés.</span><i>Open ↗</i></a></li></ul>
+      <p class="other"><a href="/moments.html">Moments</a><a href="/natural.html">Natural</a><a href="/music.html">Music</a><a href="/world.html">App World</a><a href="/atlas.html">Creative Atlas</a><a href="/worlds.html">Two Worlds</a><a href="/creations.html">Creations</a><a href="/natural-time.html">Natural Time</a><a href="/field-index.html">Everything, as a list</a></p>
+    </section>
+
+    <section class="write night" id="write" aria-labelledby="write-h">
+      <div>
+        <h2 class="big" id="write-h">Say it and it freezes.</h2>
+        <p>Have something you want to make, or something to tell me? Write it here. Your words become the weather a crystal grows through, so it only ever comes out this way for this message.</p>
+        <label for="letter">To Chad</label>
+        <textarea id="letter" maxlength="1200" placeholder="I have a song in my head and no way to build it…"></textarea>
+        <div class="row"><button type="button" class="go" data-send disabled>Open as email</button><button type="button" data-link disabled>Copy crystal link</button></div>
+        <p class="note" role="status">Nothing is sent until you press send in your own email app.</p>
+      </div>
+      <canvas aria-hidden="true"></canvas>
+    </section>
+  </main>
+  <script>import '../scripts/rime/home';</script>
+</Rime>

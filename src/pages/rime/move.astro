@@ -1,0 +1,39 @@
+---
+import Rime from '../../layouts/Rime.astro';
+---
+<Rime title="Move — Icy Clearer" description="Chad Hamilton’s clips as blocks of time. Hold a finger on the picture and that part of the world hesitates." here="move" night bodyClass="room">
+  <main id="main" class="time">
+    <div class="head"><h1 class="big">Hesi</h1><p class="lede">A hesitation is one body disagreeing with the clock. Press the picture and time waits under your finger while everything else keeps moving. Let go and it catches up.</p></div>
+    <div class="stage"><canvas tabindex="0" role="img" aria-label="Moving picture. Press and hold to delay time where you touch."></canvas><span class="bar" aria-hidden="true"></span><p class="hint" data-hint></p></div>
+    <div class="tools">
+      <div class="row" role="group" aria-label="Clip"><button type="button" data-clip="0" aria-pressed="true">Hesi pull</button><button type="button" data-clip="1" aria-pressed="false">Lake</button><button type="button" data-clip="2" aria-pressed="false">Sunset</button><button type="button" data-own>Use your own clip</button><input type="file" accept="video/*" hidden /></div>
+      <div class="row" role="group" aria-label="How time bends"><button type="button" data-mode="0" aria-pressed="true">Hold</button><button type="button" data-mode="1" aria-pressed="false">Slant</button><button type="button" data-mode="2" aria-pressed="false">Ripple</button></div>
+      <div class="row"><button type="button" data-pause>Pause</button><label class="range">Moment <input type="range" min="0" max="1000" value="0" data-scrub /></label><button type="button" data-save>Save this frame</button></div>
+    </div>
+    <p class="lede" role="status" data-status></p>
+  </main>
+  <script>
+    import { Hesi, type Clip } from '../../scripts/rime/hesi';
+    import { save } from '../../scripts/rime/sound';
+    const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+    const clips: Clip[] = [{ name: 'hesi-pull', src: '/media/home/life/64675-basketball.mp4', crop: [0, .352, 1, .312] }, { name: 'lake', src: '/media/home/life/19781-lake-background.mp4' }, { name: 'sunset', src: '/media/home/life/19797-sunset.mp4', length: 10 }];
+    const hints = ['Press and hold anywhere. Drag to spread the wait.', 'Drag across. One side of the picture falls behind the other.', 'Touch a point. The present starts there and the edges are still in the past.'];
+    const canvas = $<HTMLCanvasElement>('.stage canvas'), stage = $('.stage'), hint = $('[data-hint]'), status = $('[data-status]'), bar = $('.bar'), pause = $<HTMLButtonElement>('[data-pause]'), scrub = $<HTMLInputElement>('[data-scrub]'), file = $<HTMLInputElement>('input[type=file]');
+    const press = (list: NodeListOf<HTMLElement>, on: HTMLElement | null) => list.forEach(b => b.setAttribute('aria-pressed', String(b === on)));
+    try {
+      const h = new Hesi(canvas); let ratio = 16 / 9;
+      const size = () => { const W = stage.clientWidth, w = Math.min(W, Math.min(innerHeight * .66, 736) * ratio); canvas.style.width = w + 'px'; canvas.style.height = w / ratio + 'px'; }; new ResizeObserver(size).observe(stage);
+      const label = () => (pause.textContent = h.paused ? 'Play' : 'Pause');
+      h.onState = s => { if (s.aspect !== ratio) { ratio = s.aspect; size(); } bar.style.transform = `scaleX(${s.loaded >= 1 ? 0 : s.loaded})`; if (s.loaded >= 1) { hint.textContent = hints[h.mode]; label(); } };
+      h.onTouch = () => (hint.textContent = '');
+      const open = (c: Clip) => { hint.textContent = 'First pass, straight through. Then it is yours to bend.'; status.textContent = ''; h.load(c).catch(e => { hint.textContent = ''; status.textContent = e.message + ' Try another one, or an MP4 or WebM file.'; }); };
+      document.querySelectorAll<HTMLElement>('[data-clip]').forEach((b, _, l) => (b.onclick = () => { press(l as any, b); open(clips[+b.dataset.clip!]); }));
+      document.querySelectorAll<HTMLElement>('[data-mode]').forEach((b, _, l) => (b.onclick = () => { press(l as any, b); h.mode = +b.dataset.mode!; h.gain = h.mode === 2 ? 1.9 : 1.6; h.axis = h.mode === 2 ? [.5, .5] : [1, 0]; hint.textContent = hints[h.mode]; h.draw(); h.go(); }));
+      $('[data-own]').onclick = () => file.click(); let url = '';
+      file.onchange = () => { const f = file.files?.[0]; if (!f) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); press(document.querySelectorAll('[data-clip]'), null); open({ name: 'your-clip', src: url }); status.textContent = 'Your clip stays on this device. Nothing is uploaded.'; };
+      pause.onclick = () => { h.paused = !h.paused; label(); h.go(); }; scrub.oninput = () => { h.scrub(+scrub.value / 1000); label(); }; $('[data-save]').onclick = async () => save(await h.still(), 'icy-clearer-hesi.png');
+      canvas.addEventListener('keydown', e => { const key: Record<string, number> = { ArrowLeft: -.02, ArrowRight: .02 }; if (e.key in key) { e.preventDefault(); h.scrub((h.place + key[e.key] + 1) % 1); scrub.value = String(h.place * 1000); label(); } if (e.key === ' ') { e.preventDefault(); pause.click(); } });
+      open(clips[0]);
+    } catch { status.textContent = 'This browser cannot bend the clip, so here it is as filmed.'; stage.innerHTML = '<video src="/media/home/life/64675-basketball.mp4" controls playsinline style="max-height:100%"></video>'; document.querySelector('.tools')?.remove(); }
+  </script>
+</Rime>

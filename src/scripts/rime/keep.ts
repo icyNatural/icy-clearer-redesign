@@ -1,0 +1,8 @@
+import { FlakeView } from './flake-view';
+export type Kept = { code: string; mark: string; on: string };
+export const kept = (): Kept[] => { try { const v = JSON.parse(localStorage.getItem('rime:kept') ?? '[]'); return Array.isArray(v) ? v.filter(k => /^[0-9a-z]{2,80}$/.test(k?.code) && String(k?.mark).startsWith('data:image/png')) : []; } catch { return []; } };
+export function mark(view: FlakeView, size = 168) { view.draw(); const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(view.canvas, 0, 0, size, size); return c.toDataURL('image/png'); }
+/** Keep a crystal in this browser only; the newest becomes the visitor's mark. */
+export function keep(view: FlakeView): Kept[] { const code = view.crystal!.code(), entry = { code, mark: mark(view), on: new Date().toISOString().slice(0, 10) }, all = [entry, ...kept().filter(k => k.code !== code)].slice(0, 12); try { localStorage.setItem('rime:kept', JSON.stringify(all)); localStorage.setItem('rime:mine', JSON.stringify(entry)); } catch {} document.querySelectorAll<HTMLImageElement>('[data-mark]').forEach(i => { i.src = entry.mark; i.dataset.mine = ''; }); return all; }
+export const linkTo = (code: string) => new URL(`/rime/grow.html#${code}`, location.origin).href;
+export async function copy(text: string) { try { await navigator.clipboard.writeText(text); return true; } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } }

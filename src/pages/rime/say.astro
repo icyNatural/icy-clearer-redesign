@@ -1,0 +1,29 @@
+---
+import Rime from '../../layouts/Rime.astro';
+---
+<Rime title="Say — Icy Clearer" description="Write a verse and hear its rhymes. Syllables that rhyme ring at the same pitch, and the last word lands on the four." here="say" bodyClass="room">
+  <main id="main" class="verse">
+    <div>
+      <h1 class="big">Rime</h1>
+      <p class="lede"><i>Rime</i> is frost. It is also the part of a syllable that rhymes. Write a line for each bar. Syllables that rhyme share a colour and a note.</p>
+      <label for="verse">Your verse</label>
+      <textarea id="verse" spellcheck="false" maxlength="2000">Learn to see
+Become slowly
+Nature never stands still
+Everything is becoming something
+Clarity returns when pressure drops</textarea>
+      <div class="tools">
+        <div class="row"><button type="button" class="go" data-play>Play it</button><button type="button" data-wav>Save WAV</button><button type="button" data-share>Copy link</button></div>
+        <div class="mix"><label>Tempo <input type="range" min="60" max="160" value="84" data-tempo /> <output data-bpm>84</output></label>
+        <label>Beat <select data-beat><option value="swing">Swung</option><option value="half">Half time</option><option value="none">None</option></select></label>
+        <label>Voice <select data-voice><option value="both">Hum and glass</option><option value="hum">Hum</option><option value="glass">Glass</option></select></label></div>
+        <p role="status" data-status></p>
+      </div>
+    </div>
+    <div>
+      <div class="bars" data-bars></div>
+      <section class="rhymes" aria-live="polite" data-rhymes><p>Tap a syllable to hear it and find words that rhyme with it.</p></section>
+    </div>
+  </main>
+  <script>import '../../scripts/rime/say';</script>
+</Rime>
