@@ -39,3 +39,10 @@ explicit /stillwater.html path.
 - Browse Moments with swipe, buttons or a keyboard. Check clip playback,
   the lightbox and Escape. Verify the Dallas clock and email copy control.
 - Check a narrow phone, tablet and desktop layout, and reduced motion.
+
+## Asset review
+
+Astro only stages reviewed files. After reviewing an edit, calculate the SHA-256
+of the changed file and update its corresponding entry in tools/public-assets.json.
+Keys are relative to public/. Keep the Horizon visibility controls and asset
+staging integration enabled. The archive still controls the photos and video.
