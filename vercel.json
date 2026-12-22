@@ -2,13 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "review/horizon-hardening": true
+      "review/horizon-hardening": true,
+      "preview/stillwater": true
     }
   },
   "routes": [
     {
       "src": "^/$",
-      "dest": "/horizon.html"
+      "dest": "/stillwater.html"
     },
     {
       "handle": "filesystem"

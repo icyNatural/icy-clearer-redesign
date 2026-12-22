@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#e2edf9" />
+    <title>Chad Hamilton — Icy Clearer</title>
+    <meta
+      name="description"
+      content="The work of Chad Hamilton, a creative technologist in Dallas. Play an instrument, follow a question, and see what caught his eye."
+    />
+    <meta property="og:title" content="Chad Hamilton — Icy Clearer" />
+    <meta
+      property="og:description"
+      content="Music, software, photographs and writing from Dallas, Texas."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="author" content="Chad Hamilton" />
+    <link rel="icon" href="stillwater/eye.webp" />
+    <link rel="preload" href="stillwater/stillwater.webp" as="image" fetchpriority="high" />
+    <link rel="stylesheet" href="stillwater/site.css" />
+    <script defer src="stillwater/sound.js"></script>
+    <script defer src="stillwater/studies.js"></script>
+    <script defer src="stillwater/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to work</a>
+    <header>
+      <a class="brand" href="#top"
+        ><img fetchpriority="high" src="stillwater/eye.webp" width="48" height="48" alt="" />Icy
+        Clearer</a
+      >
+      <nav id="nav" aria-label="Main">
+        <a href="#work">Work</a><a href="#moments">Moments</a><a href="#writing">Writing</a
+        ><a href="#about">About</a>
+      </nav>
+      <a href="#contact" class="pill contact">Get in touch <i class="ne"></i></a>
+      <button id="hamburger" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </header>
+    <main id="top">
+      <section id="hero" aria-label="Introduction">
+        <div id="lake">
+          <div id="scene">
+            <img
+              src="stillwater/stillwater.webp"
+              alt=""
+              width="1817"
+              height="866"
+              fetchpriority="high"
+            />
+            <div class="glint"></div>
+            <div class="glint"></div>
+            <button
+              class="touch-knot"
+              aria-label="Play Stillwater, a touch instrument"
+              aria-haspopup="dialog"
+              data-open="stillwater"
+              tabindex="-1"
+            ></button>
+            <canvas id="ripples" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="intro">
+          <div class="kicker"><span class="spark"></span>Creative Technologist</div>
+          <h1>Chad<br />Hamilton</h1>
+          <p>
+            I build instruments, write software, and take pictures of whatever makes me stop walking.
+          </p>
+          <a class="pill dark" href="#work">Explore work <i class="down"></i></a>
+        </div>
+        <button class="play" aria-haspopup="dialog" data-open="stillwater">
+          <span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span
+          >Play Stillwater<i class="expand"></i>
+        </button>
+        <div class="local">
+          <span class="clock"></span>Dallas, TX <span class="slash">/</span>
+          <time id="clock">Local time</time>
+        </div>
+      </section>
+      <section id="work" class="wrap block">
+        <div class="row">
+          <h2>Selected work</h2>
+          <div class="switch" role="group" aria-label="View work">
+            <button id="grid" aria-label="Grid view" aria-pressed="true"><i class="grid"></i>Grid</button
+            ><button id="list" aria-label="List view" aria-pressed="false">
+              <i class="list"></i>List
+            </button>
+          </div>
+        </div>
+        <div id="projects">
+          <button class="project" aria-haspopup="dialog" data-open="studio">
+            <span class="cover soundcover"
+              ><canvas id="ribbon" aria-hidden="true"></canvas
+              ><span class="cover-icon"><i class="triangle"></i></span
+            ></span>
+            <span class="caption"
+              ><span
+                ><span class="name">ICY Studio</span
+                ><span class="sub">Sound design &amp; music production</span></span
+              ><i class="ne"></i
+            ></span>
+          </button>
+          <button class="project" aria-haspopup="dialog" data-open="photo">
+            <span class="cover sightcover"
+              ><img
+                loading="lazy"
+                src="horizon/m/egret-branches.webp"
+                alt="A white egret between tangled branches at the lakeshore" /><span class="viewfinder"
+                ><i></i><i></i></span
+            ></span>
+            <span class="caption"
+              ><span
+                ><span class="name">Photogression</span
+                ><span class="sub">Photography &amp; visual practice</span></span
+              ><i class="ne"></i
+            ></span>
+          </button>
+          <button class="project" aria-haspopup="dialog" data-open="math">
+            <span class="cover mathcover"><canvas id="orbit" aria-hidden="true"></canvas></span>
+            <span class="caption"
+              ><span
+                ><span class="name">Consilience</span
+                ><span class="sub">Interactive mathematics</span></span
+              ><i class="ne"></i
+            ></span>
+          </button>
+          <button class="project" aria-haspopup="dialog" data-open="word">
+            <span class="cover wordcover"><span class="lettering" aria-hidden="true">Aa</span></span>
+            <span class="caption"
+              ><span
+                ><span class="name">ICY Lexicon</span
+                ><span class="sub">Language &amp; discovery</span></span
+              ><i class="ne"></i
+            ></span>
+          </button>
+        </div>
+        <div class="more">
+          <a href="https://tech.icyclearer.com/" target="_blank" rel="noopener"
+            >Technical portfolio <i class="ne"></i></a
+          ><a href="https://github.com/icyNatural" target="_blank" rel="noopener"
+            >GitHub <i class="ne"></i
+          ></a>
+        </div>
+      </section>
+      <section id="moments" class="block">
+        <div class="row wrap">
+          <h2>Moments</h2>
+          <div class="arrows">
+            <button aria-label="Previous moments" id="prev"><i class="left"></i></button
+            ><button aria-label="Next moments" id="next"><i class="right"></i></button>
+          </div>
+        </div>
+        <div class="gallery" aria-label="Photographs and clips" id="gallery"></div>
+        <div class="wrap more">
+          <a href="https://www.icyclearer.com/horizon.html" target="_blank" rel="noopener"
+            >Horizon archive <i class="ne"></i></a
+          ><a href="https://youtube.com/@icyclear" target="_blank" rel="noopener"
+            >Gaming clips <i class="ne"></i
+          ></a>
+        </div>
+      </section>
+      <section class="wrap block" id="writing">
+        <div class="row"><h2>Writing</h2></div>
+        <a class="essay" href="https://www.icyclearer.com/models/seeing-before-naming.html"
+          ><span class="label">Perception</span><span>Seeing Before Naming</span><i class="ne"></i
+        ></a>
+        <a class="essay" href="https://www.icyclearer.com/generative-reality.html"
+          ><span class="label">Creation</span><span>Generative Reality</span><i class="ne"></i
+        ></a>
+        <a class="essay" href="https://www.icyclearer.com/becoming.html"
+          ><span class="label">Philosophy</span><span>Becoming</span><i class="ne"></i
+        ></a>
+        <a class="essay" href="https://www.icyclearer.com/clear.html"
+          ><span class="label">Personal practice</span><span>Life as Continuous Development</span
+          ><i class="ne"></i
+        ></a>
+      </section>
+      <section id="about" class="wrap block">
+        <div class="portrait">
+          <img
+            loading="lazy"
+            src="horizon/m/portrait.webp"
+            width="1536"
+            height="1527"
+            alt="Chad Hamilton reaching toward the lens beside his snowflake eye mark"
+          />
+        </div>
+        <div class="biography">
+          <div class="kicker"><span class="spark"></span>About me</div>
+          <h2>I’m Chad.</h2>
+          <p>I’m based in the Dallas area. You might know me as Icy Natural or Icy Clearer.</p>
+          <p>
+            I’ll hear a piece of metal ring and start wondering if I can get a whole beat out of that one
+            sound. Or I’ll spend a morning by the lake and come home wanting to build a camera that
+            teaches me how to look.
+          </p>
+          <p>
+            That’s how a lot of my software starts. I follow a question until I can put something in my
+            hands and try it.
+          </p>
+          <a class="inline" href="https://tech.icyclearer.com/resumes/" target="_blank" rel="noopener"
+            >Experience &amp; résumés <i class="ne"></i
+          ></a>
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <div class="wrap">
+        <h2>Let’s make something.</h2>
+        <p>
+          Have an idea for an instrument, an interactive site, or a custom tool? Tell me what you want to
+          try.
+        </p>
+        <div class="email">
+          <a class="pill dark" href="mailto:icynatural@proton.me"
+            >icynatural@proton.me<i class="ne"></i></a
+          ><button class="copy" aria-label="Copy email address" title="Copy email address">
+            <i></i></button
+          ><span class="toast" role="status"></span>
+        </div>
+        <div class="end">
+          <span>© <span id="year">2026</span> Chad Hamilton</span>
+          <div>
+            <a href="https://instagram.com/icyclearer" target="_blank" rel="noopener">Instagram</a
+            ><a href="https://x.com/icyclearer" target="_blank" rel="noopener">X</a
+            ><a href="https://youtube.com/@icyclear" target="_blank" rel="noopener">YouTube</a
+            ><a href="https://github.com/icynatural" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <a href="#top">Back to top<i class="up"></i></a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="viewer" aria-labelledby="dialog-title">
+      <div class="inside">
+        <button class="close" aria-label="Close"><i class="x"></i></button>
+        <div id="content"></div>
+      </div>
+    </dialog>
+  </body>
+</html>
