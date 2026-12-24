@@ -1,0 +1,161 @@
+---
+import { loadField } from '../lib/field';
+import '../styles/renewed.css';
+
+const field = loadField();
+const entries = field.entries.filter((e:any) => e.visibility === 'public');
+const photos = entries.filter((e:any) => e.kind === 'photo' && e.media?.src);
+const photo = (id:string) => photos.find((e:any) => e.id === id);
+const skies = ['dawn-clouds','red-sun','glitter','night-clouds'].map(photo).filter(Boolean);
+const social = field.places.filter((p:any) => p.url);
+const discord = field.places.find((p:any) => p.id === 'discord');
+const categories = ['All','Projects','Music','Photography','Writing','Play','Links'];
+// Only public, visitor-facing destinations belong here. The archive is read
+// from the existing visibility-filtered field so new photos need no second edit.
+const picks = [
+  ['Consilience','Projects','Explore the math behind waves, motion and sound.','https://consilience-generative-mathematics.vercel.app/','math','math mathematics generative circle phase calculus learn'],
+  ['Music','Music','Beats, sound experiments and the records behind them.','/music.html','music','music lab sample beats rhythm hip hop'],
+  ['Moments','Photography','Move through my photographs in orbit.','/moments.html','glitter','photo album gallery lake camera pictures'],
+  ['Generative Reality','Writing','A visual essay on how seeing turns into making.','/generative-reality.html','night-clouds','perception imagination generativity'],
+  ['Creations','Projects','Instruments, apps and material studies.','/creations.html','geometry','studio software tools apps projects technology'],
+  ['Basketball','Play','Court footage, footwork and rhythm.','/basketball.html','hesi-pull','hoops sports video movement'],
+  ['Horizon','Photography','Follow the light through a day by the water.','/horizon.html','dawn-clouds','original home shore archive pictures'],
+  ['ICY Clear','Writing','A personal framework for a life of learning.','/clear.html','moonflower','philosophy development thoughts'],
+  ['Gaming','Play','Watch highlights and browse game ratings.','/games.html','naraka-duel','games videos clips gameplay'],
+  ['Listening','Music','Explore the archive by sound.','/listen.html','lake-surface','audio instrument'],
+  ['Constellation','Projects','Trace connections between photographs and ideas.','/constellation.html','night-leaves','network map connections'],
+  ['Becoming','Writing','An interactive atlas of questions and ideas.','/becoming.html','treeline-mirror','philosophy thought atlas'],
+  ['App World','Projects','Browse projects on a spatial map.','/world.html','photogression','tools apps technology builds atlas'],
+  ['Natural Time','Projects','An observatory for the changing day.','/natural-time.html','red-sun','clock sky time'],
+  ['Seeing Before Naming','Writing','From first impressions to the labels we give them.','/models/seeing-before-naming.html','egret-branches','observation perception model'],
+  ['Two Worlds','Writing','Explore the relationship between two ways of living.','/worlds.html','feet-in-frame','worlds philosophy'],
+  ['ICY Natural','Projects','Visit the original Natural collection.','/natural.html','portrait','personal'],
+  ['Field Index','Links','The complete archive in a plain list.','/field-index.html','','everything accessibility'],
+  ['Ways In','Links','Compare Horizon, Constellation and Listening.','/experiments.html','','experiments'],
+  ['ICY Clear Research','Links','Read the research notes and source files on GitHub.','https://github.com/icyNatural/icy-clear-research','','engineering studies repository'],
+  ['Technical portfolio','Links','Explore the code behind my portfolio on GitHub.','https://github.com/icyNatural/chad-hamilton-portfolio','','career tech code portfolio projects']
+];
+const selected = picks.map(([title,category,note,href,art,terms]) => ({
+  title, category, note, href, art, terms, src:'', id:'',
+  thumb: entries.find((e:any) => e.id === art)?.media?.thumb
+}));
+const archive = entries.filter((e:any) => !picks.some(p=>p[3]===e.live?.url) && e.live?.access !== 'not-online').map((e:any) => {
+  const isPhoto = e.kind === 'photo' && e.media?.src;
+  const isGame = e.kind === 'clip' || e.id === 'hesi-pull';
+  const category = isPhoto ? 'Photography' : isGame ? 'Play' : e.kind==='sound' ? 'Music' : e.kind==='video'?'Photography':'Projects';
+  return { title:e.title, category, href: e.youtube ? 'https://www.youtube.com/watch?v='+e.youtube : '/horizon.html#/at/'+e.id,
+    note: isPhoto ? 'View photograph' : e.youtube ? 'Watch on YouTube' : e.kind==='video' ? 'Watch on Horizon' : 'View on Horizon',
+    art:e.id, terms:[e.kind, e.id, ...(e.domains||[]), isPhoto?'photo photos gallery pictures':'', isGame?'video clips':''].join(' '),
+    src:isPhoto ? e.media.src : '', thumb:e.media?.thumb, id:e.id };
+});
+const socials = social.map((p:any)=>({title:p.platform, category:'Links', href:p.url, note:p.handle, art:'', terms:'social '+p.handle, thumb:'',src:'',id:''}));
+const cards = [...selected,...archive,...socials];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Icy Clearer — Chad Hamilton</title>
+  <meta name="description" content="Photography, music, games, writing and interactive experiments by Chad Hamilton, also known as Icy Natural." />
+  <meta name="theme-color" content="#080f1a" />
+  <meta property="og:title" content="Icy Clearer — Chad Hamilton"/>
+  <meta property="og:description" content="Explore the photographs, music, writing and experiments of Icy Natural."/>
+  {skies[0] && <meta property="og:image" content={new URL(skies[0].media.src, 'https://www.icyclearer.com').href}/>}
+  <link rel="icon" href="/favicon.svg" />
+  <script is:inline>
+    if (/^#\//.test(location.hash) || new URLSearchParams(location.search).has('edit')) {
+      location.replace('/horizon.html'+location.search+location.hash);
+    }
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body>
+  <a class="skip" href="#explore">Skip to the collection</a>
+  <header id="home">
+    <div class="scenes" aria-hidden="true">
+      {skies.map((sky:any,i:number)=><img class:list={['sky',{'show':i===0}]} alt="" data-slug={sky.id} data-title={sky.title}
+        data-original={sky.media.src} src={i===0?sky.media.src:sky.media.thumb}
+        fetchpriority={i===0?'high':'low'} style={'object-position:50% '+[32,32,13,45][i]+'%'} />)}
+    </div>
+    <div class="shade"></div>
+    <nav class="wrap top" aria-label="Main">
+      <a class="brand" href="#home"><canvas data-print="mark" aria-hidden="true"></canvas>ICY NATURAL</a>
+      <div class="menu">
+        <a href="#explore" data-go="All">Explore</a>
+        <a href="?view=photography#explore" data-go="Photography">Photos</a>
+        <a href="?view=links#explore" data-go="Links">Links</a>
+      </div>
+      <a class="search-link" href="#find" aria-label="Search everything"><i class="lens"></i><span>Search</span><kbd>/</kbd></a>
+    </nav>
+    <div class="wrap intro">
+      <div class="identity">
+        <div class="byline">{photo('portrait') && <img width="36" height="36" src={photo('portrait').media.thumb} alt=""/>}Chad Hamilton</div>
+        <h1>Icy <em>Clearer</em></h1>
+        <div class="profiles">{social.map((p:any)=><a href={p.url}>{p.platform}<span aria-hidden="true">↗</span></a>)}</div>
+      </div>
+      <canvas data-print="seal" class="seal" aria-hidden="true"></canvas>
+    </div>
+    <div class="wrap base">
+      <a class="down" href="#explore"><span aria-hidden="true">↓</span> Explore</a>
+      {skies[0] && <div class="picker" aria-label="Featured photographs">
+        <a class="caption" aria-live="polite" href={'/horizon.html#/at/'+skies[0].id}>{skies[0].title}</a>
+        <button data-sky="-1" aria-label="Previous cover photo">←</button>
+        <button data-sky="1" aria-label="Next cover photo">→</button>
+      </div>}
+    </div>
+  </header>
+  <main class="wrap" id="explore">
+    <div class="tools">
+      <h2>Explore</h2>
+      <div class="field"><i class="lens"></i><input id="find" type="search" aria-label="Search the collection" placeholder="Search projects, photos, links…" autocomplete="off" enterkeyhint="search" /></div>
+      <div class="layout" role="group" aria-label="Layout">
+        <button data-layout="grid" aria-label="Grid view" aria-pressed="true"><i class="grid-icon"></i></button>
+        <button data-layout="list" aria-label="List view" aria-pressed="false"><i class="list-icon"></i></button>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter collection">
+      {categories.map(cat=><button data-filter={cat} aria-pressed={cat==='All'?'true':'false'}>{cat}</button>)}
+    </div>
+    <p class="sr" id="status" aria-live="polite"></p>
+    <section id="results" aria-label="Collection">
+      {cards.map((c:any,i:number)=><article data-category={c.category} data-terms={c.terms} data-src={c.src||undefined} data-id={c.id||undefined} class:list={{plain:!c.thumb && !['math','music','geometry'].includes(c.art)}}>
+        <a class="visit" href={c.href}>
+          <div class="art" aria-hidden="true">
+            {c.thumb ? <img src={c.thumb} alt="" loading={i<3?'eager':'lazy'} class={c.art}/> : ['math','music','geometry'].includes(c.art) ? <canvas data-print={c.art}></canvas> : <span>↗</span>}
+          </div>
+          <div class="info">
+            <small>{c.category}</small>
+            <h3>{c.title}<span aria-hidden="true">↗</span></h3>
+            <p>{c.note}</p>
+          </div>
+        </a>
+        <button class="copy" aria-label={'Copy link to '+c.title} title="Copy link"><i></i></button>
+      </article>)}
+    </section>
+    <div id="none" hidden><h3>No matches</h3><button class="reset">Show everything</button></div>
+    <noscript><p>Browse all links below or <a href="/field-index.html">open the plain archive</a>.</p></noscript>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#home"><canvas data-print="mark" aria-hidden="true"></canvas>ICY NATURAL</a>
+    <div class="footlinks"><a href="/horizon.html">Horizon</a><a href="/field-index.html">Archive</a>
+      {discord && <span>Discord · {discord.handle}</span>}<a href="#home">Back to top ↑</a></div>
+  </footer>
+  <dialog id="viewer" aria-label="Photo viewer">
+    <div class="view-wrap">
+      <button class="close" aria-label="Close photo">×</button>
+      <img id="full" alt="" />
+      <div class="controls">
+        <button data-photo="-1" aria-label="Previous photo">←</button>
+        <a id="photoTitle" aria-live="polite"></a>
+        <button data-photo="1" aria-label="Next photo">→</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <script>
+    import '../scripts/renewed.js';
+    import '../scripts/renewed-prints.js';
+  </script>
+</body>
+</html>
